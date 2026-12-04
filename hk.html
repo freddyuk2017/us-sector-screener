@@ -54,6 +54,7 @@ letter-spacing:.12em;border-radius:4px}
 .tabs a.pri{color:var(--txt);border-color:rgba(2,132,199,.45);font-weight:600}
 .tabs a.pri.on{color:#ffffff;background:var(--cy);border-color:var(--cy);font-weight:700}
 .tabs a.sub{font-size:12px;padding:8px 14px;min-width:0;color:var(--faint);letter-spacing:.06em}
+.tabs a.sub.on{color:#ffffff;background:var(--cy);border-color:var(--cy);font-weight:700}
 /* v3.6：策略聲明行（市場頁 nav 下面，一句講清楚係咩策略 + 導去 STRONG） */
 .stratline{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:6px;
 background:var(--panel);padding:8px 14px;margin:10px 0 4px;letter-spacing:.04em;line-height:1.7}
@@ -441,11 +442,11 @@ padding:12px 10px;text-align:center}
 }
 /* v4.3 history 頁：行展開板塊+市值TOP3對比圖（只 history.html 用） */
 tr.hrec{cursor:pointer}
-tr.hrec:hover td{background:#131a24}
-tr.hrec.on td{background:#101722}
+tr.hrec:hover td{background:#f1f5f9}
+tr.hrec.on td{background:#e0f2fe}
 .hxhint{color:var(--cy);font-size:11px;white-space:nowrap;text-align:center}
 tr.hx{display:none}
-tr.hx>td{padding:10px 8px 14px;background:#0c1016}
+tr.hx>td{padding:10px 8px 14px;background:#f8fafc}
 .hxgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;
 width:calc(100vw - 44px);max-width:880px}  /* v4.3-fix：td 跟 16 欄表咁闊，
 唔限嘅話圖會畫成表闊（~1150px），手機要橫掃先睇到；用 vw 鎖返視口闊 */
@@ -465,7 +466,7 @@ padding:6px 6px 2px;min-width:0}
   <div class="meta-line" id="metaline">行情日期 2026-12-04（市場交易日）· 資料更新 2026-12-04 23:32:56（香港時間 UTC+8）· 網頁生成 2026-12-04 23:41:01（香港時間 UTC+8） <button type="button" class="pinfo" id="stratinfo" aria-label="策略版本說明">i</button></div>
 </header>
 <div id="sumb"></div>
-<div class="tabs"><a href="index.html" class="pri ">美股 US</a><a href="hk.html" class="pri on">港股 HK</a><a href="gold.html" class="pri ">硬資產 HARD</a><a href="holdings.html" class="pri ">持倉 MINE</a><a href="strong.html" class="sub ">附加參考：強勢</a><a href="guide.html" class="sub ">教學 GUIDE</a><a href="history.html" class="sub ">紀錄 HIST</a></div>
+<div class="tabs"><a href="index.html" class="pri ">美股 US</a><a href="hk.html" class="pri on">港股 HK</a><a href="gold.html" class="pri ">硬資產 HARD</a><a href="holdings.html" class="pri ">持倉 MINE</a><a href="strong.html" class="sub ">附加參考：強勢</a><a href="guide.html" class="sub ">教學 GUIDE</a><a href="history.html" class="sub ">紀錄 HIST</a><a href="backtest_combo_b.html" class="sub">📊 Combo B 回測</a></div>
 <div class="stratline">反彈部署雷達 // 喺 SMA50 之下搵由弱轉強嘅行業 · ChoCH 觸發後定格市值最大 ≤4 隻強股（Top15 閘 + 全bar企上SMA50 + 自身結構bullish）· 翌開模擬入場 · −10%止蝕/+10%保本/回落8%追蹤 · 順勢板塊請睇 <a href="strong.html">附加參考：強勢 →</a></div>
 <div id="guide"></div>
 <div id="golddash"></div>
@@ -2528,7 +2529,7 @@ function gaugeSvg(pos,bottom,top,N){
     var x2=(cx+r1*Math.cos(th)).toFixed(1),y2=(cy-r1*Math.sin(th)).toFixed(1);
     var lit=pos!=null&&f<=pos+1e-9;
     s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2
-      +'" stroke="'+(lit?"#0284c7":"#262c34")+'" stroke-width="4" stroke-linecap="round"/>';
+      +'" stroke="'+(lit?"#0284c7":"#cbd5e1")+'" stroke-width="4" stroke-linecap="round"/>';
   }
   if(pos!=null){
     var a=Math.PI*(1-pos);
@@ -2582,7 +2583,7 @@ function ttGauge(score){
     var ln='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2
       +'" stroke-width="'+(i%6===0?4:3)+'" stroke-linecap="round"';
     if(lit)litLines+=ln+' stroke="'+ttRgb(ttArcC(f2),0.95)+'"/>';
-    else s+=ln+' stroke="#262c34"/>';
+    else s+=ln+' stroke="#cbd5e1"/>';
   }
   /* 能量弧霓光 glow（分數位置光譜色） */
   if(litLines)s+='<g style="filter:drop-shadow(0 0 3px '+ttRgb(st,0.85)+')">'+litLines+"</g>";
@@ -2630,7 +2631,7 @@ function strGauge(score){
     var ln='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2
       +'" stroke-width="'+(i%5===0?3.5:2.5)+'" stroke-linecap="round"';
     if(lit)litLines+=ln+' stroke="'+ttRgb(strArcC(f2),0.95)+'"/>';
-    else s+=ln+' stroke="#262c34"/>';
+    else s+=ln+' stroke="#cbd5e1"/>';
   }
   if(litLines)s+='<g style="filter:drop-shadow(0 0 3px rgba(255,140,26,.85))">'+litLines+"</g>";
   /* 指針（亮橙） */
