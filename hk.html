@@ -1176,7 +1176,7 @@ function buildActionBanner(recs,lmd){
   var rows=ord.map(function(k){
     var g=byK[k],nm=NAME[k]||g.rec.name||k;
     var cn=CN[nm]||"";
-    var isUS=!ISHK&&!ISGOLD;
+    var isUS=!ISHK&&!ISG;
     var sts=g.sts.slice().sort(function(a,b){
       if(isUS&&(a.momRank||b.momRank))return (a.momRank||9)-(b.momRank||9);
       return (a.rank||9)-(b.rank||9);
@@ -1198,7 +1198,7 @@ function buildActionBanner(recs,lmd){
             +(st.entryDate?' · 入 '+esc(st.entryDate.slice(5)):' · 待入場')+'</span>';
         }).join(" · ")+'</span></div>';
   }).join("");
-  var abSub=(!ISHK&&!ISGOLD)
+  var abSub=(!ISHK&&!ISG)
     ?'Combo B 實戰：每板塊買「🔥動能 Top 2」（各 1 份 10%）· 開市高開 &gt; +2.5% 唔追 · 頭 5 日見 +3% 有閒錢加半份 · 每隻獨立 SL −10% / +10%保本 / 回落 8% 走'
     :'實戰每板塊淨買 Top 2 · 其餘後備 · V4 定格股 · 觸發日定格 · 翌開模擬入場 · 每隻獨立 SL −10% 起 · 觸及即走';
   return '<div class="actban"><div class="ab-t">⚡ '+(ISHK?'下次開市買':'今晚開市買')+'</div>'+rows
@@ -1210,7 +1210,7 @@ try{window.buildActionBanner=buildActionBanner}catch(_){}   /* v6.7：驗收/調
    圖數據全部來自 D.indexCharts / SIGCH()（頁面已有 payload，唔另 embed）。 ---- */
 function drawSigCharts(box,rec){
   var key=rec.key;
-  var isUS=!ISHK&&!ISGOLD;
+  var isUS=!ISHK&&!ISG;
   var sts=(rec.stocks||[]).slice().sort(function(a,b){
     var da=a.status==="EXITED"?1:0,db=b.status==="EXITED"?1:0;
     if(da!==db)return da-db;
