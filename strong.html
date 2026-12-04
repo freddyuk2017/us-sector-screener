@@ -1279,7 +1279,10 @@ function buildPick2Card(valid){
       +'<div class="pick2-chips">'+chips+'</div></div>';
   }).join("");
   return '<div class="pick2-box"><div class="pick2-hd"><span>🎯 Combo B 必揀 Top 2（一眼睇清）</span>'
-    +'<span style="font-size:11.5px;font-weight:500;color:#475569">按訊號日 20 日升幅排最強 2 隻</span></div>'
+    +'<span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+    +'<span style="font-size:11.5px;font-weight:500;color:#475569">按訊號日 20 日升幅排最強 2 隻</span>'
+    +'<a href="backtest_combo_b.html" style="font-size:12px;font-weight:700;color:#0284c7;text-decoration:none;background:#e0f2fe;padding:3px 9px;border-radius:6px">📊 睇回測紀錄 ›</a>'
+    +'</span></div>'
     +rows
     +'<div class="p2-rule"><b>買入規則（分 10 份 · 每份 10%）：</b>每個新板塊淨買綠色框 <b>🔥 2 隻</b>（各 1 份）· 翌日開市高開 &gt; +2.5% 唔追 · 買後頭 5 日內見 <b>+3%</b> 且有閒錢加半份（+5%）· 離場維持 <b>−10% 止蝕 / +10% 保本 / 回落 8% 走</b>。</div></div>';
 }
