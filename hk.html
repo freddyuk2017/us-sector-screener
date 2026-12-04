@@ -1160,22 +1160,33 @@ function buildActionBanner(recs,lmd){
   var rows=ord.map(function(k){
     var g=byK[k],nm=NAME[k]||g.rec.name||k;
     var cn=CN[nm]||"";
-    var sts=g.sts.slice().sort(function(a,b){return (a.rank||9)-(b.rank||9)});
-    /* v6.7 r2：實戰每板塊淨買 Top 2 —— Top 1/2 大+霓虹；Top 3/4 細字「後備」 */
+    var isUS=!ISHK&&!ISGOLD;
+    var sts=g.sts.slice().sort(function(a,b){
+      if(isUS&&(a.momRank||b.momRank))return (a.momRank||9)-(b.momRank||9);
+      return (a.rank||9)-(b.rank||9);
+    });
+    /* v7.2 Combo B（US）：按 20 日升幅揀「🔥 動能 Top 2」+ ret20>0% 過濾；HK/GOLD 維持原市值 Top 2 */
     return '<div class="ab-row"><span class="ab-sec">'+esc(cn||nm)
       +' <span class="num">'+esc(k)+'</span></span><span class="ab-arrow">→</span>'
       +'<span class="ab-stks">'+sts.map(function(st,i){
-          var rk=st.rank||(i+1);
+          var rk=isUS&&st.momRank?st.momRank:(st.rank||(i+1));
+          var r20=(isUS&&st.ret20Pct!=null)?(' <span class="ab-ed">20日 '+(st.ret20Pct>=0?'+':'')+st.ret20Pct.toFixed(1)+'%</span>'):'';
+          if(isUS&&st.comboB_pass===false){
+            return '<span class="ab-bk">'+esc(st.ticker)+' ⚠️負動能過濾'+r20+'</span>';
+          }
           if(rk<=2)return '<b class="num">'+esc(st.ticker)+'</b>'
-            +'<span class="ab-top">Top '+rk+'</span>'
+            +'<span class="ab-top">'+(isUS?'🔥動能':'')+'Top '+rk+'</span>'+r20
             +(st.entryDate?'<span class="ab-ed">入 '+esc(st.entryDate.slice(5))+'</span>'
               :'<span class="ab-ed">待入場</span>');
-          return '<span class="ab-bk">'+esc(st.ticker)+' Top '+rk+'（後備）'
+          return '<span class="ab-bk">'+esc(st.ticker)+' '+(isUS?'動能':'')+'Top '+rk+'（後備）'+r20
             +(st.entryDate?' · 入 '+esc(st.entryDate.slice(5)):' · 待入場')+'</span>';
         }).join(" · ")+'</span></div>';
   }).join("");
+  var abSub=(!ISHK&&!ISGOLD)
+    ?'Combo B 實戰：每板塊買「🔥動能 Top 2」（各 1 份 10%）· 開市高開 &gt; +2.5% 唔追 · 頭 5 日見 +3% 有閒錢加半份 · 每隻獨立 SL −10% / +10%保本 / 回落 8% 走'
+    :'實戰每板塊淨買 Top 2 · 其餘後備 · V4 定格股 · 觸發日定格 · 翌開模擬入場 · 每隻獨立 SL −10% 起 · 觸及即走';
   return '<div class="actban"><div class="ab-t">⚡ '+(ISHK?'下次開市買':'今晚開市買')+'</div>'+rows
-    +'<div class="ab-sub">實戰每板塊淨買 Top 2 · 其餘後備 · V4 定格股 · 觸發日定格 · 翌開模擬入場 · 每隻獨立 SL −10% 起 · 觸及即走</div></div>';
+    +'<div class="ab-sub">'+abSub+'</div></div>';
 }
 try{window.buildActionBanner=buildActionBanner}catch(_){}   /* v6.7：驗收/調试用（主 JS 包喺大 IIFE，明示露出） */
 /* ---- v6.7 ①：訊號輪常駐圖區 —— 板塊圖（indexS · ⚡觸發標）+ 定格股圖 grid
@@ -1183,20 +1194,25 @@ try{window.buildActionBanner=buildActionBanner}catch(_){}   /* v6.7：驗收/調
    圖數據全部來自 D.indexCharts / SIGCH()（頁面已有 payload，唔另 embed）。 ---- */
 function drawSigCharts(box,rec){
   var key=rec.key;
+  var isUS=!ISHK&&!ISGOLD;
   var sts=(rec.stocks||[]).slice().sort(function(a,b){
     var da=a.status==="EXITED"?1:0,db=b.status==="EXITED"?1:0;
     if(da!==db)return da-db;
+    if(isUS&&(a.momRank||b.momRank))return (a.momRank||9)-(b.momRank||9);
     return (a.rank||9)-(b.rank||9);
   });
   var h='<div class="sigc-ix"><div class="ch-info"><b class="num">'+esc(key)+'</b> 板塊走勢 · K線 + SMA50 · 灰線 = 觸發日</div>'
     +'<canvas class="sigc-cv" data-t="ix"></canvas></div>'
     +'<div class="sigc-grid">'
     +sts.map(function(st){
-      /* v6.7 r2：Top 2（實戰買入位）青框+「買」章；rank≥3「後備」細字+微 dim */
-      var rk=st.rank||9,off=st.status==="EXITED";
-      var cls2="sigc-cell"+((!off&&rk<=2)?" top2":(!off?" bk":""));
-      var tag=!off?(rk<=2?' '+badge("買","b-up"):' <span class="fx-bk">後備</span>'):"";
-      return '<div class="'+cls2+'"><div class="ch-info"><b class="num">'+esc(st.ticker)+'</b>'+tag+' '
+      /* v7.2 Combo B（US）：按 20 日動能標記「🔥動能買」+ ret20%；負動能標記過濾；HK/GOLD 維持原市值 Top 2 */
+      var rk=(isUS&&st.momRank)?st.momRank:(st.rank||9),off=st.status==="EXITED";
+      var badMom=isUS&&st.comboB_pass===false;
+      var isBuy=!off&&!badMom&&rk<=2;
+      var cls2="sigc-cell"+(isBuy?" top2":(!off?" bk":""));
+      var r20s=(isUS&&st.ret20Pct!=null)?(' <span class="fx-bk">20日 '+(st.ret20Pct>=0?'+':'')+st.ret20Pct.toFixed(1)+'%</span>'):'';
+      var tag=!off?(badMom?' <span class="fx-bk">⚠️負動能過濾</span>':(isBuy?' '+badge(isUS?"🔥動能買":"買","b-up"):' <span class="fx-bk">後備</span>')):"";
+      return '<div class="'+cls2+'"><div class="ch-info"><b class="num">'+esc(st.ticker)+'</b>'+tag+r20s+' '
         +'<span style="color:'+stStatusColorV4(st)+'">'+stStatusTxtV4(st)+'</span></div>'
         +'<canvas class="sigc-cv" data-tk="'+esc(st.ticker)+'"></canvas></div>';
     }).join("")+'</div>';
