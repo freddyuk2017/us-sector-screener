@@ -10,24 +10,46 @@ html{background:var(--bg)}
 body{background:var(--bg);color:var(--txt);
 font-family:"Segoe UI","PingFang HK","PingFang SC","Microsoft JhengHei",sans-serif;
 min-height:100vh}
-/* v7.3：一眼睇清「Combo B 揀邊 2 隻」置頂總覽卡 */
-.pick2-box{background:#ffffff;border:2px solid #0284c7;border-radius:10px;padding:14px 16px;margin:12px 0 16px;
-box-shadow:0 4px 14px rgba(2,132,199,.10)}
-.pick2-hd{font-size:15px;font-weight:700;color:#0284c7;letter-spacing:.04em;margin-bottom:10px;
-display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
-.pick2-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;
-background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px}
-.pick2-sec{font-size:13px;font-weight:700;color:#0f172a;min-width:135px}
-.pick2-sec small{display:block;font-weight:500;font-size:11px;color:#64748b;margin-top:2px}
-.pick2-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1}
-.p2-buy{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;border:1.5px solid #059669;
-color:#065f46;padding:6px 12px;border-radius:7px;font-size:14px;font-weight:700}
-.p2-buy .p2-r20{font-size:11.5px;font-weight:600;color:#059669;background:#d1fae5;padding:1px 6px;border-radius:4px}
-.p2-buy .p2-st{font-size:11px;font-weight:600;color:#475569}
-.p2-buy.exited{background:#f1f5f9;border-color:#94a3b8;color:#64748b}
-.p2-buy.exited .p2-r20{background:#e2e8f0;color:#64748b}
-.p2-bk{font-size:12px;color:#64748b;padding:4px 8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px}
-.p2-rule{font-size:12px;color:#475569;margin-top:6px;line-height:1.65;padding-top:8px;border-top:1px dashed #cbd5e1}
+/* v7.4：Stitch 風格「動能焦點 Top 2（參考）」置頂總覽卡（兩欄並列＋去敏合規） */
+.pick2-box{background:#ffffff;border:2px solid #0284c7;border-radius:16px;padding:16px;margin:12px 0 18px;
+box-shadow:0 4px 16px rgba(2,132,199,.08)}
+.pick2-hd{font-size:15px;font-weight:700;color:#0f172a;letter-spacing:.02em;margin-bottom:12px;
+display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.pick2-sec-blk{padding:10px 0;border-top:1px solid #f1f5f9}
+.pick2-sec-blk:first-of-type{border-top:none;padding-top:2px}
+.pick2-sec-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.pick2-sec-name{font-size:13.5px;font-weight:700;color:#0f172a}
+.pick2-sec-meta{font-size:11.5px;color:#64748b;font-family:Consolas,Menlo,monospace}
+.pick2-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p2-card{display:flex;flex-direction:column;gap:3px;background:#ecfdf5;border:1.5px solid #a7f3d0;
+color:#065f46;padding:10px 12px;border-radius:10px}
+.p2-card .p2-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14.5px;font-weight:700}
+.p2-card .p2-r20{font-size:12px;font-weight:700;color:#059669}
+.p2-card .p2-st{font-size:11.5px;font-weight:500;color:#047857}
+.p2-card.exited{background:#f8fafc;border-color:#cbd5e1;color:#475569}
+.p2-card.exited .p2-r20{color:#64748b}
+.p2-card.exited .p2-st{color:#64748b}
+.pick2-bks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p2-bk{font-size:11.5px;color:#64748b;padding:3px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}
+.p2-rule{font-size:11.5px;color:#64748b;margin-top:10px;line-height:1.65;padding-top:10px;border-top:1px solid #e2e8f0}
+/* v7.4：Stitch 風格 10 份參考倉位水位卡 */
+.slot-card{background:#ffffff;border:2px solid #0284c7;border-radius:16px;padding:16px;margin:12px 0 16px;
+box-shadow:0 4px 16px rgba(2,132,199,.08)}
+.slot-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.slot-hd b{font-size:15px;color:#0f172a}
+.slot-badge{font-size:12px;font-weight:700;color:#0284c7;background:#e0f2fe;padding:3px 10px;border-radius:999px}
+.slot-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.slot-kpi .lb{font-size:11.5px;color:#64748b;margin-bottom:2px}
+.slot-kpi .val{font-size:21px;font-weight:700;color:#0f172a;font-family:Consolas,Menlo,monospace}
+.slot-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:8px 0 10px}
+.slot-seg{height:8px;border-radius:999px;background:#e2e8f0}
+.slot-seg.on{background:#059669}
+.slot-seg.be{background:#0284c7}
+.slot-seg.warn{background:#d97706}
+.slot-ft{display:flex;justify-content:space-between;font-size:11.5px;color:#64748b}
+.abtn{display:block;text-align:center;margin-top:12px;padding:10px 14px;background:#e0f2fe;color:#0284c7;
+border-radius:10px;font-size:13px;font-weight:700;letter-spacing:.03em}
+.abtn:hover{background:#bae6fd}
 .num{font-family:Consolas,Menlo,"Courier New",monospace;font-variant-numeric:tabular-nums}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
 a{color:var(--cy)}
@@ -44,16 +66,15 @@ letter-spacing:.16em;margin-top:6px}
 .meta-line.stale{color:var(--am);text-shadow:0 0 10px rgba(240,160,48,.35)}
 .stalewarn{color:var(--am);border:1px solid rgba(240,160,48,.55);border-radius:4px;
 padding:7px 12px;margin-top:8px;font-size:12.5px;letter-spacing:.03em;line-height:1.6}
-/* ---- tabs ---- */
-.tabs{display:flex;gap:10px;margin:20px 0 4px}
-.tabs a{min-width:140px;text-align:center;padding:10px 20px;border:1px solid var(--line);
-background:var(--panel);color:var(--dim);text-decoration:none;font-size:14px;
-letter-spacing:.12em;border-radius:4px}
+/* ---- tabs (v7.4 Stitch 圓角膠囊分頁) ---- */
+.tabs{display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+.tabs a{text-align:center;padding:8px 16px;border:1px solid var(--line);
+background:var(--panel);color:var(--dim);text-decoration:none;font-size:13px;
+letter-spacing:.04em;border-radius:999px;font-weight:600}
 .tabs a.on{color:#ffffff;background:var(--cy);border-color:var(--cy);font-weight:700}
-/* v3.7：tab 視覺分層 —— 三個反彈雷達主頁做主角款，附加參考/教學/紀錄收細收暗 */
-.tabs a.pri{color:var(--txt);border-color:rgba(2,132,199,.45);font-weight:600}
+.tabs a.pri{color:var(--txt);border-color:#cbd5e1;font-weight:600}
 .tabs a.pri.on{color:#ffffff;background:var(--cy);border-color:var(--cy);font-weight:700}
-.tabs a.sub{font-size:12px;padding:8px 14px;min-width:0;color:var(--faint);letter-spacing:.06em}
+.tabs a.sub{font-size:12.5px;padding:8px 14px;min-width:0;color:var(--dim);letter-spacing:.04em}
 .tabs a.sub.on{color:#ffffff;background:var(--cy);border-color:var(--cy);font-weight:700}
 /* v3.6：策略聲明行（市場頁 nav 下面，一句講清楚係咩策略 + 導去 STRONG） */
 .stratline{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:6px;
@@ -466,7 +487,7 @@ padding:6px 6px 2px;min-width:0}
   <div class="meta-line" id="metaline">行情日期 2026-12-03（市場交易日）· 資料更新 2026-12-04 23:27:11（香港時間 UTC+8）· 網頁生成 2026-12-04 23:40:01（香港時間 UTC+8） <button type="button" class="pinfo" id="stratinfo" aria-label="策略版本說明">i</button></div>
 </header>
 <div id="sumb"></div>
-<div class="tabs"><a href="index.html" class="pri ">美股 US</a><a href="hk.html" class="pri ">港股 HK</a><a href="gold.html" class="pri ">硬資產 HARD</a><a href="holdings.html" class="pri ">持倉 MINE</a><a href="strong.html" class="sub ">附加參考：強勢</a><a href="guide.html" class="sub on">教學 GUIDE</a><a href="history.html" class="sub ">紀錄 HIST</a><a href="backtest_combo_b.html" class="sub">📊 Combo B 回測</a></div>
+<div class="tabs"><a href="index.html" class="pri ">美股 US</a><a href="hk.html" class="pri ">港股 HK</a><a href="gold.html" class="pri ">硬資產 HARD</a><a href="holdings.html" class="pri ">持倉 MINE</a><a href="backtest_combo_b.html" class="pri">📊 回測</a></div>
 
 <div id="guide"></div>
 <div id="golddash"></div>
@@ -1167,7 +1188,7 @@ function buildActionBanner(recs,lmd){
       note=' · 最近觸發：<b class="num">'+esc(last.key)+'</b> '+esc((last.triggerDate||"").slice(5))
         +(ent.length?'（'+ent.length+' 隻已於 '+esc((ent[0].entryDate||"").slice(5))+' 入市）':"");
     }
-    return '<div class="actnone">今日無新訊號 —— 冇「今晚開市買」嘅定格股'+note+'</div>';
+    return '<div class="actnone" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#059669;margin-right:8px"></span>今日無新觀察訊號'+note+'</div>';
   }
   var byK={},ord=[];
   buys.forEach(function(b){
@@ -1192,17 +1213,17 @@ function buildActionBanner(recs,lmd){
             return '<span class="ab-bk">'+esc(st.ticker)+' ⚠️負動能過濾'+r20+'</span>';
           }
           if(rk<=2)return '<b class="num">'+esc(st.ticker)+'</b>'
-            +'<span class="ab-top">'+(isUS?'🔥動能':'')+'Top '+rk+'</span>'+r20
-            +(st.entryDate?'<span class="ab-ed">入 '+esc(st.entryDate.slice(5))+'</span>'
-              :'<span class="ab-ed">待入場</span>');
-          return '<span class="ab-bk">'+esc(st.ticker)+' '+(isUS?'動能':'')+'Top '+rk+'（後備）'+r20
-            +(st.entryDate?' · 入 '+esc(st.entryDate.slice(5)):' · 待入場')+'</span>';
+            +'<span class="ab-top">'+(isUS?'🔥焦點':'')+'Top '+rk+'</span>'+r20
+            +(st.entryDate?'<span class="ab-ed">起始 '+esc(st.entryDate.slice(5))+'</span>'
+              :'<span class="ab-ed">待觀察</span>');
+          return '<span class="ab-bk">'+esc(st.ticker)+' '+(isUS?'動能':'')+'Top '+rk+'（後備觀察）'+r20
+            +(st.entryDate?' · 起始 '+esc(st.entryDate.slice(5)):' · 待觀察')+'</span>';
         }).join(" · ")+'</span></div>';
   }).join("");
   var abSub=(!ISHK&&!ISG)
-    ?'Combo B 實戰：每板塊買「🔥動能 Top 2」（各 1 份 10%）· 開市高開 &gt; +2.5% 唔追 · 頭 5 日見 +3% 有閒錢加半份 · 每隻獨立 SL −10% / +10%保本 / 回落 8% 走'
-    :'實戰每板塊淨買 Top 2 · 其餘後備 · V4 定格股 · 觸發日定格 · 翌開模擬入場 · 每隻獨立 SL −10% 起 · 觸及即走';
-  return '<div class="actban"><div class="ab-t">⚡ '+(ISHK?'下次開市買':'今晚開市買')+'</div>'+rows
+    ?'觀察名單參考：動能焦點 Top 2 · 跳空 &gt; +2.5% 標記過濾 · 頭 5 日見 +3% 強勢觀察 · 技術參考位 −10% / +10% 移至起始位 / 回落 8%（僅供數據研究）'
+    :'觀察名單參考 · 定格股 · 觸發日定格 · 翌開模擬起始 · 獨立技術參考位 −10% 起（僅供數據研究）';
+  return '<div class="actban"><div class="ab-t">⚡ 新技術觸發觀察（Watchlist）</div>'+rows
     +'<div class="ab-sub">'+abSub+'</div></div>';
 }
 try{window.buildActionBanner=buildActionBanner}catch(_){}   /* v6.7：驗收/調试用（主 JS 包喺大 IIFE，明示露出） */
@@ -1228,7 +1249,7 @@ function drawSigCharts(box,rec){
       var isBuy=!off&&!badMom&&rk<=2;
       var cls2="sigc-cell"+(isBuy?" top2":(!off?" bk":""));
       var r20s=(isUS&&st.ret20Pct!=null)?(' <span class="fx-bk">20日 '+(st.ret20Pct>=0?'+':'')+st.ret20Pct.toFixed(1)+'%</span>'):'';
-      var tag=!off?(badMom?' <span class="fx-bk">⚠️負動能過濾</span>':(isBuy?' '+badge(isUS?"🔥動能買":"買","b-up"):' <span class="fx-bk">後備</span>')):"";
+      var tag=!off?(badMom?' <span class="fx-bk">⚠️負動能過濾</span>':(isBuy?' '+badge(isUS?"🔥動能焦點":"焦點","b-up"):' <span class="fx-bk">後備</span>')):"";
       return '<div class="'+cls2+'"><div class="ch-info"><b class="num">'+esc(st.ticker)+'</b>'+tag+r20s+' '
         +'<span style="color:'+stStatusColorV4(st)+'">'+stStatusTxtV4(st)+'</span></div>'
         +'<canvas class="sigc-cv" data-tk="'+esc(st.ticker)+'"></canvas></div>';
@@ -1250,7 +1271,7 @@ function drawSigCharts(box,rec){
   box.addEventListener("click",function(e){e.stopPropagation()});
 }
 
-/* ---- v7.3：US 首頁置頂「一眼睇清揀邊 2 隻（Combo B 動能 Top 2）」總覽卡 ---- */
+/* ---- v7.4：Stitch 風格「動能觀察名單 Top 2（參考）」置頂總覽卡（兩欄並列＋去敏合規） ---- */
 function buildPick2Card(valid){
   if(ISHK||ISG||!valid||!valid.length)return "";
   var rows=valid.map(function(r){
@@ -1259,33 +1280,35 @@ function buildPick2Card(valid){
       if(a.momRank||b.momRank)return (a.momRank||9)-(b.momRank||9);
       return (a.rank||9)-(b.rank||9);
     });
-    var chips=sts.map(function(st,i){
+    var topCards=[],bks=[];
+    sts.forEach(function(st,i){
       var rk=st.momRank||(st.rank||(i+1));
       var r20=(st.ret20Pct!=null)?((st.ret20Pct>=0?'+':'')+st.ret20Pct.toFixed(1)+'%'):'';
       var off=st.status==="EXITED";
       var bad=st.comboB_pass===false;
-      var stTxt=off?'已離場':(st.status==="PENDING_ENTRY"?'今晚買':'持有中');
+      var stTxt=off?'已結束追蹤':(st.status==="PENDING_ENTRY"?'待觀察':'追蹤中');
       if(!bad&&rk<=2){
-        return '<span class="p2-buy'+(off?' exited':'')+'">🔥 '+esc(st.ticker)
-          +(r20?'<span class="p2-r20">20日 '+r20+'</span>':'')
-          +'<span class="p2-st">· '+stTxt+'</span></span>';
+        topCards.push('<div class="p2-card'+(off?' exited':'')+'"><div class="p2-top">'
+          +'<span class="num">🔥 '+esc(st.ticker)+'</span>'
+          +(r20?'<span class="p2-r20 num">'+r20+'</span>':'')
+          +'</div><div class="p2-st">'+stTxt+' · 訊號日20日動能</div></div>');
+      }else if(bad){
+        bks.push('<span class="p2-bk">⚠️ '+esc(st.ticker)+' 負動能過濾'+(r20?' ('+r20+')':'')+'</span>');
+      }else{
+        bks.push('<span class="p2-bk">後備觀察：'+esc(st.ticker)+(r20?' '+r20:'')+'</span>');
       }
-      if(bad){
-        return '<span class="p2-bk">⚠️ '+esc(st.ticker)+' 負動能過濾'+(r20?' ('+r20+')':'')+'</span>';
-      }
-      return '<span class="p2-bk">後備：'+esc(st.ticker)+(r20?' ('+r20+')':'')+' · '+stTxt+'</span>';
-    }).join("");
-    return '<div class="pick2-row"><div class="pick2-sec">'+esc(cn)+' <span class="num">'+esc(k)+'</span>'
-      +'<small>觸發 '+(r.triggerDate||"").slice(5)+' · 持續 D'+(r.days||0)+'</small></div>'
-      +'<div class="pick2-chips">'+chips+'</div></div>';
+    });
+    return '<div class="pick2-sec-blk"><div class="pick2-sec-top">'
+      +'<span class="pick2-sec-name">'+esc(cn)+' <span class="num">'+esc(k)+'</span></span>'
+      +'<span class="pick2-sec-meta">'+(r.triggerDate||"").slice(5)+' 觸發 · D'+(r.days||0)+'</span></div>'
+      +'<div class="pick2-grid2">'+topCards.join("")+'</div>'
+      +(bks.length?'<div class="pick2-bks">'+bks.join("")+'</div>':'')
+      +'</div>';
   }).join("");
-  return '<div class="pick2-box"><div class="pick2-hd"><span>🎯 Combo B 必揀 Top 2（一眼睇清）</span>'
-    +'<span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
-    +'<span style="font-size:11.5px;font-weight:500;color:#475569">按訊號日 20 日升幅排最強 2 隻</span>'
-    +'<a href="backtest_combo_b.html" style="font-size:12px;font-weight:700;color:#0284c7;text-decoration:none;background:#e0f2fe;padding:3px 9px;border-radius:6px">📊 睇回測紀錄 ›</a>'
-    +'</span></div>'
-    +rows
-    +'<div class="p2-rule"><b>買入規則（分 10 份 · 每份 10%）：</b>每個新板塊淨買綠色框 <b>🔥 2 隻</b>（各 1 份）· 翌日開市高開 &gt; +2.5% 唔追 · 買後頭 5 日內見 <b>+3%</b> 且有閒錢加半份（+5%）· 離場維持 <b>−10% 止蝕 / +10% 保本 / 回落 8% 走</b>。</div></div>';
+  return '<div class="pick2-box"><div class="pick2-hd"><span>🎯 動能觀察名單 Top 2（參考）</span>'
+    +'<a href="backtest_combo_b.html" style="font-size:12px;font-weight:700;color:#0284c7;text-decoration:none;background:#e0f2fe;padding:4px 10px;border-radius:999px">📊 睇回測 ›</a>'
+    +'</div>'+rows
+    +'<div class="p2-rule">研究模型參考（10 份制）：按訊號日 20 日升幅排前 2 隻觀察 · 跳空 &gt; +2.5% 標記過濾 · 頭 5 日見 +3% 強勢觀察 · 技術參考位 −10% / +10% 移至起始位 / 回落 8%。<i>僅供個人數據研究參考，不構成任何投資建議。</i></div></div>';
 }
 
 (function(){
