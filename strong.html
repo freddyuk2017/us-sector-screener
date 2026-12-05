@@ -1305,10 +1305,29 @@ function buildPick2Card(valid){
       +(bks.length?'<div class="pick2-bks">'+bks.join("")+'</div>':'')
       +'</div>';
   }).join("");
+  var xfHtml="";
+  var xf=D.xlkFast;
+  if(xf){
+    var xBadge=xf.triggered
+      ?'<span style="background:#fffbeb;color:#d97706;border:1px solid #fde68a;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700">⚡ 快線觸發（連'+xf.consec+'日企穩EMA20）</span>'
+      :(xf.belowSma50
+        ?'<span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">觀察中 · 連企EMA20 '+xf.consec+'/2日</span>'
+        :'<span style="background:#ecfdf5;color:#059669;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600">已企上 SMA50 · 無需快線</span>');
+    var xCards=(xf.triggered&&xf.picks&&xf.picks.length)
+      ?'<div class="pick2-grid2" style="margin-top:8px">'+xf.picks.map(function(p){
+          return '<div class="p2-card" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><div class="p2-top">'
+            +'<span class="num">⚡ '+esc(p.ticker)+'</span><span class="p2-r20 num" style="color:#d97706">+'+p.ret20.toFixed(1)+'%</span>'
+            +'</div><div class="p2-st" style="color:#b45309">科技快線 Top 2 · 參考線 −8%</div></div>';
+        }).join("")+'</div>'
+      :'<div style="font-size:11.5px;color:#64748b;margin-top:4px">XLK 收 <b class="num">'+xf.close.toFixed(2)+'</b> · EMA20 <b class="num">'+xf.ema20.toFixed(2)+'</b>（'+(xf.vsEma20>=0?'+':'')+xf.vsEma20.toFixed(1)+'%）· SMA50 <b class="num">'+xf.sma50.toFixed(2)+'</b></div>';
+    xfHtml='<div class="pick2-sec-blk"><div class="pick2-sec-top">'
+      +'<span class="pick2-sec-name">⚡ 科技快線觀察 <span class="num">XLK</span></span>'+xBadge+'</div>'
+      +xCards+'</div>';
+  }
   return '<div class="pick2-box"><div class="pick2-hd"><span>🎯 動能觀察名單 Top 2（參考）</span>'
     +'<a href="backtest_combo_b.html" style="font-size:12px;font-weight:700;color:#0284c7;text-decoration:none;background:#e0f2fe;padding:4px 10px;border-radius:999px">📊 睇回測 ›</a>'
-    +'</div>'+rows
-    +'<div class="p2-rule">研究模型參考（10 份制）：按訊號日 20 日升幅排前 2 隻觀察 · 跳空 &gt; +2.5% 標記過濾 · 頭 5 日見 +3% 強勢觀察 · 技術參考位 −10% / +10% 移至起始位 / 回落 8%。<i>僅供個人數據研究參考，不構成任何投資建議。</i></div></div>';
+    +'</div>'+rows+xfHtml
+    +'<div class="p2-rule">混合研究模型參考（10 份制）：常規板塊按訊號日 20 日升幅排前 2 隻（參考線 −10%）；科技 XLK 喺 SMA50 下連 2 日企穩 EMA20 觸發快線觀察（參考線 −8%）；跳空 &gt; +2.5% 標記過濾 · 頭 5 日見 +3% 強勢觀察。<i>僅供個人數據研究參考，不構成任何投資建議。</i></div></div>';
 }
 
 (function(){
