@@ -1,0 +1,96 @@
+{
+ "updatedAt": "2026-12-08 09:49:14",
+ "note": "Freddy 真實持倉追蹤。source=XLB-V4：狀態唯讀自 us_signal_history_v4.json 嘅 V4 輪（pipeline 每日 advance，呢度唔寫狀態）；source=manual：由 board_report.py 持倉頁邏輯每日按 V4 離場規則 ratchet 並寫返落嚟。",
+ "positions": [
+  {
+   "ticker": "ECL",
+   "name": "Ecolab",
+   "sector": "Materials",
+   "sectorKey": "XLB",
+   "source": "XLB-V4",
+   "signalId": "US:XLB:2026-10-15",
+   "buyDate": "2026-10-16",
+   "buyPrice": 292.28,
+   "position_usd": 9900,
+   "note": "XLB 2026-10-15 V4 訊號輪定格股 #2；狀態唯讀自 V4 輪"
+  },
+  {
+   "ticker": "LIN",
+   "name": "Linde plc",
+   "sector": "Materials",
+   "sectorKey": "XLB",
+   "source": "XLB-V4",
+   "signalId": "US:XLB:2026-10-15",
+   "buyDate": "2026-10-16",
+   "buyPrice": 492.74,
+   "position_usd": 9900,
+   "note": "XLB 2026-10-15 V4 訊號輪定格股 #1；狀態唯讀自 V4 輪"
+  },
+  {
+   "ticker": "RTX",
+   "name": "RTX Corporation",
+   "sector": "Industrials",
+   "sectorKey": "XLI",
+   "source": "XLI-V4",
+   "signalId": "US:XLI:2026-10-29",
+   "buyDate": "2026-10-30",
+   "buyPrice": 202.57,
+   "position_usd": 9900,
+   "note": "XLI 2026-10-29 V4 訊號輪定格股 #1；狀態唯讀自 V4 輪"
+  },
+  {
+   "ticker": "UNP",
+   "name": "Union Pacific Corporation",
+   "sector": "Industrials",
+   "sectorKey": "XLI",
+   "source": "XLI-V4",
+   "signalId": "US:XLI:2026-10-29",
+   "buyDate": "2026-10-30",
+   "buyPrice": 306.45,
+   "position_usd": 9900,
+   "note": "XLI 2026-10-29 V4 訊號輪定格股 #2；狀態唯讀自 V4 輪"
+  },
+  {
+   "ticker": "MAR",
+   "name": "Marriott International",
+   "sector": "Consumer Discretionary",
+   "sectorKey": "XLY",
+   "source": "manual",
+   "buyDate": "2026-10-16",
+   "buyPrice": 388.62,
+   "position_usd": 9900,
+   "buyDateNote": "推斷買入日：2026-10-16 開市 388.71 同實際買入價相差 0.02%（±0.5% 內）",
+   "state": {
+    "status": "ACTIVE",
+    "sl": 394.8456,
+    "beActivated": true,
+    "beDate": "2026-11-02",
+    "highestCloseSinceEntry": 429.17999267578125,
+    "exitDate": null,
+    "exitPrice": null,
+    "lastTrackDate": "2026-12-07"
+   }
+  },
+  {
+   "ticker": "TJX",
+   "name": "TJX Companies",
+   "sector": "Consumer Discretionary",
+   "sectorKey": "XLY",
+   "source": "manual",
+   "buyDate": "2026-10-16",
+   "buyPrice": 145.79,
+   "position_usd": 9900,
+   "buyDateNote": "推斷買入日：2026-10-16 開市 145.98 同實際買入價相差 0.13%（±0.5% 內）",
+   "state": {
+    "status": "EXITED",
+    "sl": 131.211,
+    "beActivated": false,
+    "beDate": null,
+    "highestCloseSinceEntry": 147.3800048828125,
+    "exitDate": "2026-11-16",
+    "exitPrice": 131.211,
+    "lastTrackDate": "2026-12-07"
+   }
+  }
+ ]
+}
