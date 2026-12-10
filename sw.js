@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'us-radar-static-v1';
+const STATIC_CACHE = 'us-radar-static-v2';
 const DATA_CACHE = 'us-radar-data-v1';
 
 const APP_SHELL = [
