@@ -1,0 +1,32 @@
+{
+  "name": "HK Sector Radar — 港股行業輪動研究面板",
+  "short_name": "HK Radar",
+  "description": "個人港股行業輪動觀察名單、模擬追蹤倉與歷史回測研究面板（純靜態 Light Mode PWA）。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F8FA",
+  "theme_color": "#FFFFFF",
+  "lang": "zh-HK",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

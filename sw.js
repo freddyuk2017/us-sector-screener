@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'us-radar-static-v2';
+const STATIC_CACHE = 'us-radar-static-v3';
 const DATA_CACHE = 'us-radar-data-v1';
 
 const APP_SHELL = [
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k !== STATIC_CACHE && k !== DATA_CACHE)
+            .filter((k) => k.startsWith('us-radar-') && k !== STATIC_CACHE && k !== DATA_CACHE)
             .map((k) => caches.delete(k))
         )
       )
