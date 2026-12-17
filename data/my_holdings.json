@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-16 09:06:28",
+ "updatedAt": "2026-12-17 09:54:44",
  "note": "Freddy 真實持倉追蹤。source=XLB-V4：狀態唯讀自 us_signal_history_v4.json 嘅 V4 輪（pipeline 每日 advance，呢度唔寫狀態）；source=manual：由 board_report.py 持倉頁邏輯每日按 V4 離場規則 ratchet 並寫返落嚟。",
  "positions": [
   {
@@ -61,14 +61,14 @@
    "position_usd": 9900,
    "buyDateNote": "推斷買入日：2026-10-16 開市 388.71 同實際買入價相差 0.02%（±0.5% 內）",
    "state": {
-    "status": "ACTIVE",
+    "status": "EXITED",
     "sl": 397.5228,
     "beActivated": true,
     "beDate": "2026-11-02",
     "highestCloseSinceEntry": 432.0899963378906,
-    "exitDate": null,
-    "exitPrice": null,
-    "lastTrackDate": "2026-12-15"
+    "exitDate": "2026-12-16",
+    "exitPrice": 397.5228,
+    "lastTrackDate": "2026-12-16"
    }
   },
   {
@@ -89,7 +89,7 @@
     "highestCloseSinceEntry": 147.3800048828125,
     "exitDate": "2026-11-16",
     "exitPrice": 131.211,
-    "lastTrackDate": "2026-12-15"
+    "lastTrackDate": "2026-12-16"
    }
   }
  ]
