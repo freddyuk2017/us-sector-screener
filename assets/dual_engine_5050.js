@@ -145,12 +145,13 @@
         if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
         return res.json();
       };
-      const [board, model, holdings] = await Promise.all([
+      const [board, model, holdings, backtest] = await Promise.all([
         getJson("./data/board_us.json"),
         getJson("./data/model_portfolio.json"),
         getJson("./data/my_holdings.json"),
+        getJson("./data/backtest_summary.json").catch(() => null),
       ]);
-      cacheData = { board, model, holdings };
+      cacheData = { board, model, holdings, backtest };
       return cacheData;
     })();
     return loadingPromise;
@@ -767,10 +768,169 @@
     }
   }
 
+  function renderBacktestCard(mount, data) {
+    ensureStyles();
+    const d50 = data && data.backtest && data.backtest.dual5050;
+    if (!d50 || !d50.dual5050 || !Array.isArray(d50.curve) || d50.curve.length < 2) {
+      mount.innerHTML = "";
+      return;
+    }
+
+    const fmtHkd = (v) => `HK$${Math.round(Number(v) || 0).toLocaleString("en-US")}`;
+    const fmtPct = (v) => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
+
+    // Build responsive multi-line SVG chart (viewBox 640 x 230)
+    const pts = d50.curve; // [date, dual, v4, i6, voo]
+    const W = 640, H = 225, padL = 56, padR = 16, padT = 16, padB = 28;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    let minV = Infinity, maxV = -Infinity;
+    for (const r of pts) {
+      for (let k = 1; k <= 4; k++) {
+        if (r[k] < minV) minV = r[k];
+        if (r[k] > maxV) maxV = r[k];
+      }
+    }
+    minV = Math.floor((minV * 0.96) / 100000) * 100000;
+    maxV = Math.ceil((maxV * 1.04) / 100000) * 100000;
+    if (maxV <= minV) maxV = minV + 500000;
+
+    const xOf = (idx) => padL + (idx / Math.max(1, pts.length - 1)) * plotW;
+    const yOf = (val) => padT + (1 - (val - minV) / (maxV - minV)) * plotH;
+    const pathOf = (col) =>
+      pts.map((r, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(r[col]).toFixed(1)}`).join(" ");
+
+    const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => minV + t * (maxV - minV));
+    const xTicks = [0, Math.floor(pts.length * 0.33), Math.floor(pts.length * 0.66), pts.length - 1];
+
+    const svgChart = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="50% V4 + 50% I6 四年走勢對比圖">
+        ${yTicks
+          .map((yv) => {
+            const yy = yOf(yv).toFixed(1);
+            return `
+              <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />
+              <text x="${padL - 6}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#64748b" font-family="JetBrains Mono,monospace">${(yv / 1000000).toFixed(1)}M</text>
+            `;
+          })
+          .join("")}
+        ${xTicks
+          .map((xi) => {
+            const xx = xOf(xi).toFixed(1);
+            const lbl = String(pts[xi][0] || "").slice(0, 7);
+            return `<text x="${xx}" y="${H - 6}" text-anchor="${xi === 0 ? "start" : xi === pts.length - 1 ? "end" : "middle"}" font-size="10.5" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(lbl)}</text>`;
+          })
+          .join("")}
+        <path d="${pathOf(4)}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3" />
+        <path d="${pathOf(3)}" fill="none" stroke="#d97706" stroke-width="1.8" opacity="0.88" />
+        <path d="${pathOf(2)}" fill="none" stroke="#059669" stroke-width="1.9" opacity="0.85" />
+        <path d="${pathOf(1)}" fill="none" stroke="#0284c7" stroke-width="2.8" />
+      </svg>
+    `;
+
+    const cards = [
+      { key: "dual5050", title: "🏆 50% V4 + 50% I6", sub: "雙引擎（每年再平衡）", accent: "#0284c7", main: true },
+      { key: "v4", title: "100% V4 個股", sub: "原混合動能模型", accent: "#059669", main: false },
+      { key: "i6", title: "100% I6 雙指數", sub: "VOO+QQQ 週五200MA", accent: "#d97706", main: false },
+      { key: "voo", title: "100% VOO 基準", sub: "SPY 含息死揸", accent: "#64748b", main: false },
+    ];
+
+    const years = Object.keys(d50.dual5050.byYear || {}).sort();
+
+    mount.innerHTML = `
+      <section aria-label="50/50 雙引擎歷史回測對照" class="d50-card">
+        <div class="d50-head">
+          <div>
+            <h2 class="d50-title">
+              50% V4 + 50% I6 · 雙引擎回測對照
+              <span class="d50-chip d50-chip-sky">每日自動更新</span>
+            </h2>
+            <p class="d50-sub">
+              同步區間 <b class="d50-mono" style="color:#0f172a">${esc(d50.startDate)} → ${esc(d50.endDate)}</b>｜起始模擬 <b class="d50-mono">HK$1,000,000</b>（I6 含真實美債短息 ^IRX 與 5 bps 成本；V4 已修跳空止蝕）
+            </p>
+          </div>
+        </div>
+
+        <div class="d50-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+          ${cards
+            .map((c) => {
+              const s = d50[c.key];
+              return `
+              <div class="d50-kpi ${c.main ? "d50-kpi-main" : ""}">
+                <div style="font-size:11.5px;font-weight:700;color:${c.accent}">${c.title}</div>
+                <div style="font-size:10.5px;color:#64748b">${c.sub}</div>
+                <div class="d50-mono" style="font-weight:700;font-size:16px;color:#0f172a;margin-top:6px">${fmtHkd(s.finalHkd)}</div>
+                <div class="d50-mono" style="font-size:12px;font-weight:700;color:${s.totRet >= 0 ? "#047857" : "#dc2626"}">
+                  ${fmtPct(s.totRet)} <span style="font-weight:500;color:#64748b">(年化 ${fmtPct(s.cagr)})</span>
+                </div>
+                <div class="d50-mono" style="font-size:11px;color:#475569;margin-top:5px;padding-top:5px;border-top:1px solid #e2e8f0">
+                  MaxDD <b style="color:#dc2626">${s.maxDD.toFixed(1)}%</b>｜Sharpe <b>${s.sharpe.toFixed(2)}</b>
+                </div>
+              </div>
+            `;
+            })
+            .join("")}
+        </div>
+
+        <div style="margin-top:14px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px">
+            <span style="font-weight:700;color:#0f172a">資產淨值曲線對比（HK$）</span>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569">
+              <span><b style="color:#0284c7">━</b> 50/50 雙引擎</span>
+              <span><b style="color:#059669">━</b> 100% V4</span>
+              <span><b style="color:#d97706">━</b> 100% I6</span>
+              <span><b style="color:#94a3b8">╌</b> 100% VOO</span>
+            </div>
+          </div>
+          ${svgChart}
+        </div>
+
+        <div style="margin-top:12px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead>
+              <tr style="border-bottom:1px solid #e2e8f0;color:#64748b;text-align:right">
+                <th style="text-align:left;padding:6px 4px;font-weight:600">年份</th>
+                <th style="padding:6px 4px;font-weight:700;color:#0284c7">50%V4+50%I6</th>
+                <th style="padding:6px 4px;font-weight:600;color:#059669">100% V4</th>
+                <th style="padding:6px 4px;font-weight:600;color:#d97706">100% I6</th>
+                <th style="padding:6px 4px;font-weight:600">100% VOO</th>
+              </tr>
+            </thead>
+            <tbody class="d50-mono">
+              ${years
+                .map((y) => {
+                  const cell = (obj, bold) => {
+                    const r = obj && obj[y];
+                    if (!r) return `<td style="padding:6px 4px;text-align:right;color:#94a3b8">--</td>`;
+                    const col = r.ret >= 0 ? "#047857" : "#dc2626";
+                    return `<td style="padding:6px 4px;text-align:right;${bold ? "font-weight:700;background:#f0f9ff;" : ""}"><span style="color:${col}">${fmtPct(r.ret)}</span> <span style="font-size:10px;color:#94a3b8">(${r.maxDD.toFixed(1)}%)</span></td>`;
+                  };
+                  return `
+                    <tr style="border-bottom:1px solid #f1f5f9">
+                      <td style="padding:6px 4px;font-weight:700;color:#0f172a">${esc(y)}</td>
+                      ${cell(d50.dual5050.byYear, true)}
+                      ${cell(d50.v4.byYear, false)}
+                      ${cell(d50.i6.byYear, false)}
+                      ${cell(d50.voo.byYear, false)}
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <p style="font-size:11px;color:#64748b;margin:10px 0 0;line-height:1.5">
+          註：括號內為當年最大回撤。V4 端尚未計入閒置現金息率且含現有龍頭池回溯偏差，下方保留完整 V4 逐筆歷史明細。本頁為量化研究模型模擬，非投資建議。
+        </p>
+      </section>
+    `;
+  }
+
   async function hydrateMounts() {
     const homeMount = document.getElementById("dual5050-home-mount");
     const holdMount = document.getElementById("dual5050-holdings-mount");
-    if (!homeMount && !holdMount) return;
+    const btMount = document.getElementById("dual5050-backtest-mount");
+    if (!homeMount && !holdMount && !btMount) return;
     try {
       const data = await fetchAllData();
       if (homeMount && !homeMount.dataset.hydrated) {
@@ -780,6 +940,10 @@
       if (holdMount && !holdMount.dataset.hydrated) {
         holdMount.dataset.hydrated = "1";
         renderHoldingsReconciler(holdMount, data);
+      }
+      if (btMount && !btMount.dataset.hydrated) {
+        btMount.dataset.hydrated = "1";
+        renderBacktestCard(btMount, data);
       }
     } catch (e) {
       console.error("[dual_engine_5050] load error:", e);
