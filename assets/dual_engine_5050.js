@@ -768,18 +768,12 @@
     }
   }
 
-  function renderBacktestCard(mount, data) {
-    ensureStyles();
-    const d50 = data && data.backtest && data.backtest.dual5050;
-    if (!d50 || !d50.dual5050 || !Array.isArray(d50.curve) || d50.curve.length < 2) {
-      mount.innerHTML = "";
-      return;
-    }
+  let cache10y = null;
 
+  function buildDualBlockHtml(d50, labelPrefix, stressTags) {
     const fmtHkd = (v) => `HK$${Math.round(Number(v) || 0).toLocaleString("en-US")}`;
     const fmtPct = (v) => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
 
-    // Build responsive multi-line SVG chart (viewBox 640 x 230)
     const pts = d50.curve; // [date, dual, v4, i6, voo]
     const W = 640, H = 225, padL = 56, padR = 16, padT = 16, padB = 28;
     const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -803,7 +797,7 @@
     const xTicks = [0, Math.floor(pts.length * 0.33), Math.floor(pts.length * 0.66), pts.length - 1];
 
     const svgChart = `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="50% V4 + 50% I6 四年走勢對比圖">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${esc(labelPrefix)} 走勢對比圖">
         ${yTicks
           .map((yv) => {
             const yy = yOf(yv).toFixed(1);
@@ -833,97 +827,161 @@
       { key: "i6", title: "100% I6 雙指數", sub: "VOO+QQQ 週五200MA", accent: "#d97706", main: false },
       { key: "voo", title: "100% VOO 基準", sub: "SPY 含息死揸", accent: "#64748b", main: false },
     ];
-
     const years = Object.keys(d50.dual5050.byYear || {}).sort();
+
+    return `
+      <div class="d50-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+        ${cards
+          .map((c) => {
+            const s = d50[c.key];
+            return `
+            <div class="d50-kpi ${c.main ? "d50-kpi-main" : ""}">
+              <div style="font-size:11.5px;font-weight:700;color:${c.accent}">${c.title}</div>
+              <div style="font-size:10.5px;color:#64748b">${c.sub}</div>
+              <div class="d50-mono" style="font-weight:700;font-size:16px;color:#0f172a;margin-top:6px">${fmtHkd(s.finalHkd)}</div>
+              <div class="d50-mono" style="font-size:12px;font-weight:700;color:${s.totRet >= 0 ? "#047857" : "#dc2626"}">
+                ${fmtPct(s.totRet)} <span style="font-weight:500;color:#64748b">(年化 ${fmtPct(s.cagr)})</span>
+              </div>
+              <div class="d50-mono" style="font-size:11px;color:#475569;margin-top:5px;padding-top:5px;border-top:1px solid #e2e8f0">
+                MaxDD <b style="color:#dc2626">${s.maxDD.toFixed(1)}%</b>｜Sharpe <b>${s.sharpe.toFixed(2)}</b>
+              </div>
+            </div>
+          `;
+          })
+          .join("")}
+      </div>
+
+      <div style="margin-top:14px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px">
+          <span style="font-weight:700;color:#0f172a">${esc(labelPrefix)}（HK$）</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569">
+            <span><b style="color:#0284c7">━</b> 50/50 雙引擎</span>
+            <span><b style="color:#059669">━</b> 100% V4</span>
+            <span><b style="color:#d97706">━</b> 100% I6</span>
+            <span><b style="color:#94a3b8">╌</b> 100% VOO</span>
+          </div>
+        </div>
+        ${svgChart}
+      </div>
+
+      <div style="margin-top:12px;overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="border-bottom:1px solid #e2e8f0;color:#64748b;text-align:right">
+              <th style="text-align:left;padding:6px 4px;font-weight:600">年份</th>
+              <th style="padding:6px 4px;font-weight:700;color:#0284c7">50%V4+50%I6</th>
+              <th style="padding:6px 4px;font-weight:600;color:#059669">100% V4</th>
+              <th style="padding:6px 4px;font-weight:600;color:#d97706">100% I6</th>
+              <th style="padding:6px 4px;font-weight:600">100% VOO</th>
+            </tr>
+          </thead>
+          <tbody class="d50-mono">
+            ${years
+              .map((y) => {
+                const tag = stressTags && stressTags[y] ? ` <span style="font-size:10px;padding:1px 5px;border-radius:4px;background:#fef2f2;color:#b91c1c;font-family:inherit;font-weight:600">${stressTags[y]}</span>` : "";
+                const cell = (obj, bold) => {
+                  const r = obj && obj[y];
+                  if (!r) return `<td style="padding:6px 4px;text-align:right;color:#94a3b8">--</td>`;
+                  const col = r.ret >= 0 ? "#047857" : "#dc2626";
+                  return `<td style="padding:6px 4px;text-align:right;${bold ? "font-weight:700;background:#f0f9ff;" : ""}"><span style="color:${col}">${fmtPct(r.ret)}</span> <span style="font-size:10px;color:#94a3b8">(${r.maxDD.toFixed(1)}%)</span></td>`;
+                };
+                return `
+                  <tr style="border-bottom:1px solid #f1f5f9">
+                    <td style="padding:6px 4px;font-weight:700;color:#0f172a;white-space:nowrap">${esc(y)}${tag}</td>
+                    ${cell(d50.dual5050.byYear, true)}
+                    ${cell(d50.v4.byYear, false)}
+                    ${cell(d50.i6.byYear, false)}
+                    ${cell(d50.voo.byYear, false)}
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderBacktestCard(mount, data) {
+    ensureStyles();
+    const d50 = data && data.backtest && data.backtest.dual5050;
+    if (!d50 || !d50.dual5050 || !Array.isArray(d50.curve) || d50.curve.length < 2) {
+      mount.innerHTML = "";
+      return;
+    }
 
     mount.innerHTML = `
       <section aria-label="50/50 雙引擎歷史回測對照" class="d50-card">
         <div class="d50-head">
           <div>
             <h2 class="d50-title">
-              50% V4 + 50% I6 · 雙引擎回測對照
+              50% V4 + 50% I6 · 雙引擎回測對照（2022–2026）
               <span class="d50-chip d50-chip-sky">每日自動更新</span>
             </h2>
             <p class="d50-sub">
-              同步區間 <b class="d50-mono" style="color:#0f172a">${esc(d50.startDate)} → ${esc(d50.endDate)}</b>｜起始模擬 <b class="d50-mono">HK$1,000,000</b>（I6 含真實美債短息 ^IRX 與 5 bps 成本；V4 已修跳空止蝕）
+              主畫面同步區間 <b class="d50-mono" style="color:#0f172a">${esc(d50.startDate)} → ${esc(d50.endDate)}</b>｜起始模擬 <b class="d50-mono">HK$1,000,000</b>（I6 含真實美債短息 ^IRX 與 5 bps 成本；V4 已修跳空止蝕）
             </p>
           </div>
         </div>
 
-        <div class="d50-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
-          ${cards
-            .map((c) => {
-              const s = d50[c.key];
-              return `
-              <div class="d50-kpi ${c.main ? "d50-kpi-main" : ""}">
-                <div style="font-size:11.5px;font-weight:700;color:${c.accent}">${c.title}</div>
-                <div style="font-size:10.5px;color:#64748b">${c.sub}</div>
-                <div class="d50-mono" style="font-weight:700;font-size:16px;color:#0f172a;margin-top:6px">${fmtHkd(s.finalHkd)}</div>
-                <div class="d50-mono" style="font-size:12px;font-weight:700;color:${s.totRet >= 0 ? "#047857" : "#dc2626"}">
-                  ${fmtPct(s.totRet)} <span style="font-weight:500;color:#64748b">(年化 ${fmtPct(s.cagr)})</span>
-                </div>
-                <div class="d50-mono" style="font-size:11px;color:#475569;margin-top:5px;padding-top:5px;border-top:1px solid #e2e8f0">
-                  MaxDD <b style="color:#dc2626">${s.maxDD.toFixed(1)}%</b>｜Sharpe <b>${s.sharpe.toFixed(2)}</b>
-                </div>
-              </div>
-            `;
-            })
-            .join("")}
-        </div>
-
-        <div style="margin-top:14px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px">
-            <span style="font-weight:700;color:#0f172a">資產淨值曲線對比（HK$）</span>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569">
-              <span><b style="color:#0284c7">━</b> 50/50 雙引擎</span>
-              <span><b style="color:#059669">━</b> 100% V4</span>
-              <span><b style="color:#d97706">━</b> 100% I6</span>
-              <span><b style="color:#94a3b8">╌</b> 100% VOO</span>
-            </div>
-          </div>
-          ${svgChart}
-        </div>
-
-        <div style="margin-top:12px;overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;font-size:12px">
-            <thead>
-              <tr style="border-bottom:1px solid #e2e8f0;color:#64748b;text-align:right">
-                <th style="text-align:left;padding:6px 4px;font-weight:600">年份</th>
-                <th style="padding:6px 4px;font-weight:700;color:#0284c7">50%V4+50%I6</th>
-                <th style="padding:6px 4px;font-weight:600;color:#059669">100% V4</th>
-                <th style="padding:6px 4px;font-weight:600;color:#d97706">100% I6</th>
-                <th style="padding:6px 4px;font-weight:600">100% VOO</th>
-              </tr>
-            </thead>
-            <tbody class="d50-mono">
-              ${years
-                .map((y) => {
-                  const cell = (obj, bold) => {
-                    const r = obj && obj[y];
-                    if (!r) return `<td style="padding:6px 4px;text-align:right;color:#94a3b8">--</td>`;
-                    const col = r.ret >= 0 ? "#047857" : "#dc2626";
-                    return `<td style="padding:6px 4px;text-align:right;${bold ? "font-weight:700;background:#f0f9ff;" : ""}"><span style="color:${col}">${fmtPct(r.ret)}</span> <span style="font-size:10px;color:#94a3b8">(${r.maxDD.toFixed(1)}%)</span></td>`;
-                  };
-                  return `
-                    <tr style="border-bottom:1px solid #f1f5f9">
-                      <td style="padding:6px 4px;font-weight:700;color:#0f172a">${esc(y)}</td>
-                      ${cell(d50.dual5050.byYear, true)}
-                      ${cell(d50.v4.byYear, false)}
-                      ${cell(d50.i6.byYear, false)}
-                      ${cell(d50.voo.byYear, false)}
-                    </tr>
-                  `;
-                })
-                .join("")}
-            </tbody>
-          </table>
-        </div>
+        ${buildDualBlockHtml(d50, "近 4 年資產淨值曲線對比", null)}
 
         <p style="font-size:11px;color:#64748b;margin:10px 0 0;line-height:1.5">
           註：括號內為當年最大回撤。V4 端尚未計入閒置現金息率且含現有龍頭池回溯偏差，下方保留完整 V4 逐筆歷史明細。本頁為量化研究模型模擬，非投資建議。
         </p>
+
+        <!-- Collapsible 10-Year Full Stress Test Drawer (Hidden by default until user taps) -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #cbd5e1">
+          <button type="button" id="dual5050-toggle-10y" class="d50-btn" style="width:100%;justify-content:space-between;padding:9px 14px;background:#f8fafc;border-color:#cbd5e1;color:#0f172a">
+            <span>📊 查看全部年份：10 年跨熊市壓力回測（2016–2026 · 含 2018 / 2020 股災 / 2022 熊市）</span>
+            <span id="dual5050-toggle-10y-arrow" class="d50-mono" style="color:#0284c7">展開 ▾</span>
+          </button>
+          <div id="dual5050-10y-drawer" style="display:none;margin-top:12px"></div>
+        </div>
       </section>
     `;
+
+    const toggleBtn = mount.querySelector("#dual5050-toggle-10y");
+    const arrow = mount.querySelector("#dual5050-toggle-10y-arrow");
+    const drawer = mount.querySelector("#dual5050-10y-drawer");
+    if (toggleBtn && drawer) {
+      let open = false;
+      toggleBtn.addEventListener("click", async () => {
+        open = !open;
+        if (!open) {
+          drawer.style.display = "none";
+          arrow.textContent = "展開 ▾";
+          return;
+        }
+        drawer.style.display = "block";
+        arrow.textContent = "收合 ▴";
+        if (drawer.dataset.loaded === "1") return;
+        drawer.innerHTML = `<div style="padding:14px;text-align:center;font-size:12px;color:#64748b">載入 10 年全周期回測數據中…</div>`;
+        try {
+          if (!cache10y) {
+            const res = await fetch("./data/backtest_10y_dual5050.json", { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            cache10y = await res.json();
+          }
+          const stressTags = { "2018": "跌市", "2020": "疫情股災", "2022": "加息熊市" };
+          drawer.innerHTML = `
+            <div style="padding:12px;border-radius:12px;border:1px solid #bae6fd;background:#f8fbff">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px">
+                <span style="font-size:13.5px;font-weight:700;color:#0f172a">10 年全周期跨熊市壓力回測（${esc(cache10y.startDate)} → ${esc(cache10y.endDate)}）</span>
+                <span class="d50-chip d50-chip-green">Calmar ${cache10y.dual5050.calmar.toFixed(2)}｜Sharpe ${cache10y.dual5050.sharpe.toFixed(2)}</span>
+              </div>
+              ${buildDualBlockHtml(cache10y, "10 年全周期資產淨值曲線對比", stressTags)}
+              <p style="font-size:11px;color:#64748b;margin:10px 0 0;line-height:1.5">
+                10 年壓力口徑：起始 HK$1,000,000，全部計入真實每日 ^IRX 美債短息、單邊 5 bps 成本、開市前鎖定 Top 2 與跳空止蝕 min(open, sl)。⚠️ 註：10 年 V4 個股端使用現今龍頭股池回溯（含倖存者偏差，但同時未計入個股股息），I6 雙指數端則為完全零選股偏差。
+              </p>
+            </div>
+          `;
+          drawer.dataset.loaded = "1";
+        } catch (err) {
+          drawer.innerHTML = `<div style="padding:12px;font-size:12px;color:#b91c1c">載入失敗：${esc(err && err.message ? err.message : err)}</div>`;
+        }
+      });
+    }
   }
 
   async function hydrateMounts() {
