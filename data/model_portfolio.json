@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-17 09:54:12",
-  "latestMarketDate": "2026-12-16",
+  "updatedAt": "2026-12-18 09:06:28",
+  "latestMarketDate": "2026-12-17",
   "positions": [
     {
       "id": "US:XLB:2026-10-15:ECL",
@@ -14,20 +14,20 @@
       "gapPct": 0.51,
       "entryDate": "2026-10-16",
       "entryPrice": 292.28,
-      "lastDate": "2026-12-16",
-      "lastClose": 296.92,
+      "lastDate": "2026-12-17",
+      "lastClose": 298.8,
       "sl": 263.05,
       "slPct": 0.1,
       "beActivated": false,
       "beDate": null,
       "fastHit": false,
       "fastHitDate": null,
-      "days": 43,
+      "days": 44,
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 1.59,
-      "distSlPct": 12.9,
+      "retPct": 2.23,
+      "distSlPct": 13.6,
       "eventToday": null
     },
     {
@@ -42,20 +42,20 @@
       "gapPct": -0.1,
       "entryDate": "2026-10-16",
       "entryPrice": 492.74,
-      "lastDate": "2026-12-16",
-      "lastClose": 487.91,
+      "lastDate": "2026-12-17",
+      "lastClose": 492.24,
       "sl": 443.47,
       "slPct": 0.1,
       "beActivated": false,
       "beDate": null,
       "fastHit": true,
       "fastHitDate": "2026-10-22",
-      "days": 43,
+      "days": 44,
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": -0.98,
-      "distSlPct": 10.0,
+      "retPct": -0.1,
+      "distSlPct": 11.0,
       "eventToday": null
     },
     {
@@ -112,16 +112,8 @@
       "exitPrice": 275.81,
       "retPct": -10.0,
       "distSlPct": null,
-      "eventToday": "STOP_LOSS"
+      "eventToday": null
     }
   ],
-  "alertsToday": [
-    {
-      "ticker": "UNP",
-      "sector": "XLI",
-      "event": "STOP_LOSS",
-      "price": 275.81,
-      "retPct": -10.0
-    }
-  ]
+  "alertsToday": []
 }
