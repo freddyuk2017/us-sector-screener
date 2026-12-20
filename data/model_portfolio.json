@@ -1,21 +1,21 @@
 {
-  "updatedAt": "2026-12-19 09:07:08",
+  "updatedAt": "2026-12-21 00:55:41",
   "latestMarketDate": "2026-12-18",
   "positions": [
     {
-      "id": "US:XLK_FAST:2026-12-18:AAPL",
-      "ticker": "AAPL",
-      "name": "Apple Inc.",
+      "id": "US:XLK_FAST:2026-12-18:CSCO",
+      "ticker": "CSCO",
+      "name": "Cisco",
       "sector": "XLK",
       "signalId": "US:XLK_FAST:2026-12-18",
       "tag": "快線EMA20",
       "triggerDate": "2026-12-18",
-      "ret20Pct": 2.1,
+      "ret20Pct": 38.3,
       "gapPct": null,
       "entryDate": null,
       "entryPrice": null,
-      "lastDate": "2026-12-07",
-      "lastClose": 349.46,
+      "lastDate": "2026-12-18",
+      "lastClose": 130.97,
       "sl": null,
       "slPct": 0.08,
       "beActivated": false,
@@ -31,19 +31,19 @@
       "eventToday": "NEW_SIGNAL"
     },
     {
-      "id": "US:XLK_FAST:2026-12-18:CSCO",
-      "ticker": "CSCO",
-      "name": "Cisco",
+      "id": "US:XLK_FAST:2026-12-18:PANW",
+      "ticker": "PANW",
+      "name": "Palo Alto Networks",
       "sector": "XLK",
       "signalId": "US:XLK_FAST:2026-12-18",
       "tag": "快線EMA20",
       "triggerDate": "2026-12-18",
-      "ret20Pct": 17.9,
+      "ret20Pct": 34.8,
       "gapPct": null,
       "entryDate": null,
       "entryPrice": null,
-      "lastDate": "2026-12-07",
-      "lastClose": 110.64,
+      "lastDate": "2026-12-18",
+      "lastClose": 487.45,
       "sl": null,
       "slPct": 0.08,
       "beActivated": false,
@@ -173,17 +173,17 @@
   ],
   "alertsToday": [
     {
-      "ticker": "AAPL",
-      "sector": "XLK",
-      "event": "NEW_SIGNAL",
-      "price": 349.46,
-      "retPct": 0.0
-    },
-    {
       "ticker": "CSCO",
       "sector": "XLK",
       "event": "NEW_SIGNAL",
-      "price": 110.64,
+      "price": 130.97,
+      "retPct": 0.0
+    },
+    {
+      "ticker": "PANW",
+      "sector": "XLK",
+      "event": "NEW_SIGNAL",
+      "price": 487.45,
       "retPct": 0.0
     }
   ]
