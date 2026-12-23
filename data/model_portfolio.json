@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-22 09:06:34",
-  "latestMarketDate": "2026-12-21",
+  "updatedAt": "2026-12-23 09:34:08",
+  "latestMarketDate": "2026-12-22",
   "positions": [
     {
       "id": "US:XLB:2026-10-15:ECL",
@@ -14,20 +14,20 @@
       "gapPct": 0.51,
       "entryDate": "2026-10-16",
       "entryPrice": 292.28,
-      "lastDate": "2026-12-21",
-      "lastClose": 303.39,
+      "lastDate": "2026-12-22",
+      "lastClose": 302.77,
       "sl": 263.05,
       "slPct": 0.1,
       "beActivated": false,
       "beDate": null,
       "fastHit": false,
       "fastHitDate": null,
-      "days": 46,
+      "days": 47,
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 3.8,
-      "distSlPct": 15.3,
+      "retPct": 3.59,
+      "distSlPct": 15.1,
       "eventToday": null
     },
     {
@@ -42,20 +42,20 @@
       "gapPct": -0.1,
       "entryDate": "2026-10-16",
       "entryPrice": 492.74,
-      "lastDate": "2026-12-21",
-      "lastClose": 500.5,
+      "lastDate": "2026-12-22",
+      "lastClose": 502.56,
       "sl": 443.47,
       "slPct": 0.1,
       "beActivated": false,
       "beDate": null,
       "fastHit": true,
       "fastHitDate": "2026-10-22",
-      "days": 46,
+      "days": 47,
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 1.57,
-      "distSlPct": 12.9,
+      "retPct": 1.99,
+      "distSlPct": 13.3,
       "eventToday": null
     },
     {
@@ -67,24 +67,24 @@
       "tag": "快線EMA20",
       "triggerDate": "2026-12-18",
       "ret20Pct": 38.3,
-      "gapPct": -0.36,
+      "gapPct": -0.41,
       "entryDate": "2026-12-21",
-      "entryPrice": 130.5,
-      "lastDate": "2026-12-21",
-      "lastClose": 131.5,
-      "sl": 120.06,
+      "entryPrice": 130.43,
+      "lastDate": "2026-12-22",
+      "lastClose": 130.62,
+      "sl": 120.0,
       "slPct": 0.08,
       "beActivated": false,
       "beDate": null,
       "fastHit": false,
       "fastHitDate": null,
-      "days": 1,
+      "days": 2,
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 0.77,
-      "distSlPct": 9.5,
-      "eventToday": "OPENED"
+      "retPct": 0.15,
+      "distSlPct": 8.9,
+      "eventToday": null
     },
     {
       "id": "US:XLK_FAST:2026-12-18:PANW",
@@ -95,24 +95,24 @@
       "tag": "快線EMA20",
       "triggerDate": "2026-12-18",
       "ret20Pct": 34.8,
-      "gapPct": 2.16,
+      "gapPct": 2.47,
       "entryDate": "2026-12-21",
-      "entryPrice": 498.0,
-      "lastDate": "2026-12-21",
-      "lastClose": 493.26,
-      "sl": 458.16,
+      "entryPrice": 499.5,
+      "lastDate": "2026-12-22",
+      "lastClose": 492.88,
+      "sl": 459.54,
       "slPct": 0.08,
       "beActivated": false,
       "beDate": null,
       "fastHit": false,
       "fastHitDate": null,
-      "days": 1,
+      "days": 2,
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": -0.95,
-      "distSlPct": 7.7,
-      "eventToday": "OPENED"
+      "retPct": -1.33,
+      "distSlPct": 7.3,
+      "eventToday": null
     },
     {
       "id": "US:XLI:2026-10-29:LMT",
@@ -171,20 +171,5 @@
       "eventToday": null
     }
   ],
-  "alertsToday": [
-    {
-      "ticker": "CSCO",
-      "sector": "XLK",
-      "event": "OPENED",
-      "price": 130.5,
-      "retPct": 0.77
-    },
-    {
-      "ticker": "PANW",
-      "sector": "XLK",
-      "event": "OPENED",
-      "price": 498.0,
-      "retPct": -0.95
-    }
-  ]
+  "alertsToday": []
 }
