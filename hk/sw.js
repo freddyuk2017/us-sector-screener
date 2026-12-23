@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'hk-radar-static-v2';
+const STATIC_CACHE = 'hk-radar-static-v3';
 const DATA_CACHE = 'hk-radar-data-v1';
 
 const APP_SHELL = [
