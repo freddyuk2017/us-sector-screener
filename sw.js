@@ -1,9 +1,10 @@
-const STATIC_CACHE = 'us-radar-static-v8';
+const STATIC_CACHE = 'us-radar-static-v9-3';
 const DATA_CACHE = 'us-radar-data-v1';
 
 const APP_SHELL = [
   './',
   './index.html',
+  './voo.html',
   './manifest.json',
   './assets/icon.svg',
   './assets/icon-192.png',

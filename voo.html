@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="description" content="VOO / QQQ 每週五 200 日線狀態燈 — MPF 及指數基金轉換個人研究提醒頁。" />
+    <title>VOO / MPF 轉換提醒 — US Sector Radar</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root{color-scheme:light only}
+      *{box-sizing:border-box}
+      body{margin:0;background:#F6F8FA;color:#0f172a;font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+      .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+      .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #e2e8f0}
+      .topbar-inner{max-width:860px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .wrap{max-width:860px;margin:0 auto;padding:16px 14px 80px;display:flex;flex-direction:column;gap:16px}
+      .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+      .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+      .title{font-size:16px;font-weight:700;margin:0;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .sub{font-size:12px;color:#64748b;margin:4px 0 0;line-height:1.5}
+      .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#0369a1;text-decoration:none}
+      .btn:hover{background:#f0f9ff}
+      .btn-dark{background:#0f172a;color:#fff;border-color:#0f172a}
+      .btn-green{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
+      .chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent}
+      .chip-green{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+      .chip-red{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+      .chip-amber{background:#fffbeb;color:#b45309;border-color:#fde68a}
+      .chip-sky{background:#f0f9ff;color:#0369a1;border-color:#bae6fd}
+      .chip-slate{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+      .banner{padding:12px 14px;border-radius:12px;border:1.5px solid;font-size:13px;line-height:1.6}
+      .b-green{background:#ecfdf5;border-color:#6ee7b7;color:#064e3b}
+      .b-red{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+      .b-amber{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+      .grid-2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+      @media(min-width:640px){.grid-2{grid-template-columns:1fr 1fr}}
+      .tile{border-radius:14px;border:1.5px solid #e2e8f0;padding:14px;background:#f8fafc}
+      .tile-on{border-color:#6ee7b7;background:#ecfdf5}
+      .tile-off{border-color:#fca5a5;background:#fef2f2}
+      .seg{display:inline-flex;border:1px solid #e2e8f0;background:#f8fafc;border-radius:9px;padding:2px}
+      .seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;font-size:12px;font-weight:700;color:#64748b;cursor:pointer}
+      .seg button.active{background:#fff;color:#0369a1;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+      .kpi-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+      @media(min-width:640px){.kpi-grid{grid-template-columns:1.6fr 1fr 1fr}}
+      .kpi{border:1px solid #e2e8f0;border-radius:12px;padding:11px 12px;background:#fff}
+      .kpi-main{border-color:#7dd3fc;background:#f0f9ff}
+      .input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;font-weight:700;color:#0f172a;background:#fff;font-size:14px}
+      .input:focus{outline:none;border-color:#0284c7;box-shadow:0 0 0 2px rgba(2,132,199,.18)}
+      .row{border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;background:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+      .sop-list{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.75}
+      table{width:100%;border-collapse:collapse;font-size:12px}
+      th,td{padding:6px 4px;border-bottom:1px solid #f1f5f9}
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a href="./index.html" class="btn btn-dark">← 返回主力 V4+A1</a>
+          <span style="font-weight:700;font-size:14.5px">🧭 VOO / QQQ · MPF 與指數基金轉換提醒</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="lmd-badge" class="chip chip-slate mono">載入中…</span>
+          <a href="./hk/" class="btn">🇭🇰 港股</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="app-root">
+      <div class="card" style="text-align:center;color:#64748b;padding:30px">正在讀取最新 SPY / QQQ 200 日線數據…</div>
+    </main>
+
+    <script>
+      (function () {
+        const LS_KEY = "us_radar_mpf_voo_cfg_v1";
+        const FX = 7.78;
+
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function loadCfg() {
+          try {
+            const raw = localStorage.getItem(LS_KEY);
+            if (raw) {
+              const p = JSON.parse(raw);
+              return {
+                mode: p.mode === "dual" ? "dual" : "voo100",
+                currency: p.currency === "USD" ? "USD" : "HKD",
+                totalHkd: Number(p.totalHkd) > 0 ? Number(p.totalHkd) : 500000,
+                actuals: p.actuals && typeof p.actuals === "object" ? p.actuals : {},
+              };
+            }
+          } catch (_) {}
+          return { mode: "voo100", currency: "HKD", totalHkd: 500000, actuals: {} };
+        }
+
+        function saveCfg(cfg) {
+          try { localStorage.setItem(LS_KEY, JSON.stringify(cfg)); } catch (_) {}
+        }
+
+        function fmtMoney(hkd, cur) {
+          const v = cur === "USD" ? Math.round((Number(hkd) || 0) / FX) : Math.round(Number(hkd) || 0);
+          const sign = v < 0 ? "-" : "";
+          return cur === "USD" ? `${sign}$${Math.abs(v).toLocaleString("en-US")}` : `${sign}HK$${Math.abs(v).toLocaleString("en-US")}`;
+        }
+
+        function buildChartAndTable(d50, titleText, stressTags) {
+          if (!d50 || !Array.isArray(d50.curve) || d50.curve.length < 2) return "";
+          const pts = d50.curve; // [date, dual, v4, i6, voo]
+          const W = 640, H = 215, padL = 54, padR = 14, padT = 14, padB = 26;
+          const plotW = W - padL - padR, plotH = H - padT - padB;
+          let minV = Infinity, maxV = -Infinity;
+          for (const r of pts) for (let k = 1; k <= 4; k++) { if (r[k] < minV) minV = r[k]; if (r[k] > maxV) maxV = r[k]; }
+          minV = Math.floor((minV * 0.96) / 100000) * 100000;
+          maxV = Math.ceil((maxV * 1.04) / 100000) * 100000;
+          const xOf = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+          const yOf = (v) => padT + (1 - (v - minV) / Math.max(1, maxV - minV)) * plotH;
+          const pathOf = (c) => pts.map((r, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(r[c]).toFixed(1)}`).join(" ");
+          const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => minV + t * (maxV - minV));
+          const xTicks = [0, Math.floor(pts.length * 0.33), Math.floor(pts.length * 0.66), pts.length - 1];
+          const fmtPct = (v) => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
+          const years = Object.keys(d50.i6.byYear || {}).sort();
+
+          const svg = `
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+              ${yTicks.map((yv) => `<line x1="${padL}" y1="${yOf(yv).toFixed(1)}" x2="${W - padR}" y2="${yOf(yv).toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3"/><text x="${padL - 6}" y="${(yOf(yv) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b" font-family="JetBrains Mono,monospace">${(yv / 1e6).toFixed(1)}M</text>`).join("")}
+              ${xTicks.map((xi) => `<text x="${xOf(xi).toFixed(1)}" y="${H - 5}" text-anchor="${xi === 0 ? "start" : xi === pts.length - 1 ? "end" : "middle"}" font-size="10" fill="#64748b" font-family="JetBrains Mono,monospace">${esc(String(pts[xi][0]).slice(0, 7))}</text>`).join("")}
+              <path d="${pathOf(4)}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <path d="${pathOf(3)}" fill="none" stroke="#d97706" stroke-width="2.6"/>
+              <path d="${pathOf(1)}" fill="none" stroke="#0284c7" stroke-width="1.9" opacity="0.85"/>
+            </svg>`;
+
+          const cards = [
+            { k: "i6", t: "🧭 100% I6 (200MA 切換)", s: "VOO+QQQ 週五防守", c: "#d97706", main: true },
+            { k: "voo", t: "100% VOO 死揸", s: "SPY 含息不切換", c: "#64748b", main: false },
+            { k: "dual5050", t: "50% V4 + 50% I6", s: "原雙引擎參考", c: "#0284c7", main: false },
+          ];
+
+          return `
+            <div style="margin-top:12px">
+              <div style="font-size:13px;font-weight:700;margin-bottom:8px">${esc(titleText)}（${esc(d50.startDate)} → ${esc(d50.endDate)}）</div>
+              <div class="kpi-grid">
+                ${cards.map((c) => {
+                  const s = d50[c.k];
+                  return `
+                    <div class="kpi ${c.main ? "kpi-main" : ""}">
+                      <div style="font-size:11.5px;font-weight:700;color:${c.c}">${c.t}</div>
+                      <div style="font-size:10.5px;color:#64748b">${c.s}</div>
+                      <div class="mono" style="font-weight:700;font-size:16px;margin-top:5px">HK$${Math.round(s.finalHkd).toLocaleString("en-US")}</div>
+                      <div class="mono" style="font-size:12px;font-weight:700;color:${s.totRet >= 0 ? "#047857" : "#dc2626"}">${fmtPct(s.totRet)} <span style="color:#64748b;font-weight:500">(年化 ${fmtPct(s.cagr)})</span></div>
+                      <div class="mono" style="font-size:11px;color:#475569;margin-top:4px">MaxDD <b style="color:#dc2626">${s.maxDD.toFixed(1)}%</b>｜Sharpe <b>${s.sharpe.toFixed(2)}</b></div>
+                    </div>`;
+                }).join("")}
+              </div>
+              <div style="margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff">
+                <div style="display:flex;gap:12px;font-size:11px;color:#475569;margin-bottom:4px;flex-wrap:wrap">
+                  <span><b style="color:#d97706">━</b> 100% I6 (200MA 切換)</span>
+                  <span><b style="color:#94a3b8">╌</b> 100% VOO 死揸</span>
+                  <span><b style="color:#0284c7">━</b> 50% V4 + 50% I6</span>
+                </div>
+                ${svg}
+              </div>
+              <div style="margin-top:10px;overflow-x:auto">
+                <table>
+                  <thead>
+                    <tr style="color:#64748b;text-align:right">
+                      <th style="text-align:left">年份</th>
+                      <th style="color:#d97706">100% I6 (200MA)</th>
+                      <th>100% VOO 死揸</th>
+                      <th style="color:#0284c7">50% V4 + 50% I6</th>
+                    </tr>
+                  </thead>
+                  <tbody class="mono">
+                    ${years.map((y) => {
+                      const tag = stressTags && stressTags[y] ? ` <span style="font-size:10px;padding:1px 5px;border-radius:4px;background:#fef2f2;color:#b91c1c;font-family:inherit">${stressTags[y]}</span>` : "";
+                      const cell = (k, bg) => {
+                        const r = d50[k] && d50[k].byYear && d50[k].byYear[y];
+                        if (!r) return `<td style="text-align:right;color:#94a3b8">--</td>`;
+                        return `<td style="text-align:right;${bg ? "background:#fffbeb;font-weight:700;" : ""}"><span style="color:${r.ret >= 0 ? "#047857" : "#dc2626"}">${fmtPct(r.ret)}</span> <span style="font-size:10px;color:#94a3b8">(${r.maxDD.toFixed(1)}%)</span></td>`;
+                      };
+                      return `<tr><td style="font-weight:700;white-space:nowrap">${esc(y)}${tag}</td>${cell("i6", true)}${cell("voo", false)}${cell("dual5050", false)}</tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+        }
+
+        function render(data) {
+          const root = document.getElementById("app-root");
+          const cfg = loadCfg();
+          const i6 = data.board && data.board.i6Status;
+          const lmd = (data.board && data.board.latestMarketDate) || "--";
+          document.getElementById("lmd-badge").textContent = `數據日 ${lmd}`;
+
+          if (!i6 || !i6.spy || !i6.qqq) {
+            root.innerHTML = `<div class="card">未能載入 I6 200 日線狀態數據，請先執行每日數據更新。</div>`;
+            return;
+          }
+
+          const s = i6.spy;
+          const q = i6.qqq;
+          const cur = cfg.currency;
+
+          // Determine MPF / Index Fund switching alerts
+          const spyMidweekFlip = s.above200 !== s.wkAbove200;
+          const qqqMidweekFlip = q.above200 !== q.wkAbove200;
+          const spyNear = Math.abs(s.vsSma200Pct) <= 2.5;
+          const qqqNear = Math.abs(q.vsSma200Pct) <= 2.5;
+
+          let topBannerCls = "b-green";
+          let topBannerTxt = "";
+          if (i6.isWeekEnd && (spyMidweekFlip || qqqMidweekFlip)) {
+            topBannerCls = "b-amber";
+            topBannerTxt = `🔔 <b>今日（${esc(i6.asOfDate)}）係週五判定日且 200 日線剛轉燈！</b> 請在下個交易日基金截數前，按以下燈號提交 MPF／指數基金轉換指示。`;
+          } else if (spyMidweekFlip || qqqMidweekFlip) {
+            topBannerCls = "b-amber";
+            topBannerTxt = `⚠️ <b>週中暫時穿線預警（未到週五先唔好郁！）</b>：目前週中收市與上週五（${esc(i6.lastWeekEndDate)}）判定方向不同，MPF 轉換嚴守<b>每週五收市確認</b>，避免週中來回打臉。`;
+          } else if (spyNear || qqqNear) {
+            topBannerCls = "b-amber";
+            topBannerTxt = `👀 <b>接近 200 日線警戒區（距離 ≤ 2.5%）</b>：目前仍維持上週五（${esc(i6.lastWeekEndDate)}）配置，本週五收市務必再檢視一次。`;
+          } else if (s.wkAbove200 && q.wkAbove200) {
+            topBannerCls = "b-green";
+            topBannerTxt = `✅ <b>全線綠燈（安全區）</b>：SPY 與 QQQ 均企穩 200 日線之上（上週五判定日 ${esc(i6.lastWeekEndDate)}），MPF／指數基金安心續持美股基金，無需轉換。`;
+          } else if (!s.wkAbove200 && !q.wkAbove200) {
+            topBannerCls = "b-red";
+            topBannerTxt = `🛡️ <b>全線紅燈防守中</b>：SPY 與 QQQ 均低於週五 200 日線，MPF／指數基金維持泊於<b>保守基金／貨幣市場基金／SGOV</b> 避險。`;
+          } else {
+            topBannerCls = "b-amber";
+            topBannerTxt = `🌗 <b>分歧狀態（半攻半守）</b>：SPY ${s.wkAbove200 ? "🟢企穩" : "🔴跌穿"} ｜ QQQ ${q.wkAbove200 ? "🟢企穩" : "🔴跌穿"}（上週五判定日 ${esc(i6.lastWeekEndDate)}）。如 MPF 只買北美／標普基金，只跟 <b>SPY(VOO)</b> 燈號即可。`;
+          }
+
+          const renderLightTile = (info, mpfOnLbl, mpfOffLbl) => {
+            const on = Boolean(info.wkAbove200);
+            const dailyOn = Boolean(info.above200);
+            const flip = on !== dailyOn;
+            return `
+              <div class="tile ${on ? "tile-on" : "tile-off"}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div>
+                    <span class="mono" style="font-weight:700;font-size:17px">${esc(info.etf)}</span>
+                    <span style="font-size:11.5px;color:#64748b;margin-left:5px">指標：${esc(info.proxy)}</span>
+                  </div>
+                  <span class="chip ${on ? "chip-green" : "chip-red"}">${on ? "🟢 持有股票基金" : "🔴 轉保守／現金"}</span>
+                </div>
+                <div style="margin-top:10px;font-size:12.5px;font-weight:700;color:${on ? "#065f46" : "#991b1b"}">
+                  MPF／基金狀態：${on ? mpfOnLbl : mpfOffLbl}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(15,23,42,.08);font-size:12px">
+                  <div>
+                    <div style="font-size:10.5px;color:#64748b">最新收市 (${esc(info.date)})</div>
+                    <div class="mono" style="font-weight:700;font-size:14px">$${info.close.toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:10.5px;color:#64748b">200 日線 (距離)</div>
+                    <div class="mono" style="font-weight:700;font-size:14px;color:${dailyOn ? "#047857" : "#dc2626"}">$${info.sma200.toFixed(2)} (${info.vsSma200Pct >= 0 ? "+" : ""}${info.vsSma200Pct.toFixed(1)}%)</div>
+                  </div>
+                  <div>
+                    <div style="font-size:10.5px;color:#64748b">上週五收市 (${esc(info.wkDate)})</div>
+                    <div class="mono" style="font-weight:600">$${info.wkClose.toFixed(2)}</div>
+                  </div>
+                  <div>
+                    <div style="font-size:10.5px;color:#64748b">週五 200 日線</div>
+                    <div class="mono" style="font-weight:600">$${info.wkSma200.toFixed(2)} ${flip ? "⚠️週中偏離" : ""}</div>
+                  </div>
+                </div>
+              </div>`;
+          };
+
+          // Calculator targets
+          const totHkd = cfg.totalHkd;
+          let targetRows = [];
+          if (cfg.mode === "voo100") {
+            const eqTarget = s.wkAbove200 ? totHkd : 0;
+            const cashTarget = totHkd - eqTarget;
+            targetRows = [
+              { key: "MPF_US", name: "美股／北美指數基金（VOO / SPY）", status: s.wkAbove200 ? "🟢 企穩 200線 → 100%" : "🔴 跌穿 200線 → 0%", targetHkd: eqTarget },
+              { key: "MPF_CASH", name: "強積金保守基金 ／ 貨幣基金 ／ SGOV", status: s.wkAbove200 ? "備用防守 → 0%" : "🛡️ 全數避險 → 100%", targetHkd: cashTarget },
+            ];
+          } else {
+            const half = totHkd * 0.5;
+            const vooT = s.wkAbove200 ? half : 0;
+            const qqqT = q.wkAbove200 ? half : 0;
+            const cashT = totHkd - vooT - qqqT;
+            targetRows = [
+              { key: "VOO", name: "VOO / 標普 500 指數基金（50%）", status: s.wkAbove200 ? "🟢 企穩 200線 → 50%" : "🔴 跌穿 200線 → 0%", targetHkd: vooT },
+              { key: "QQQ", name: "QQQ / 納指 100 基金（50%）", status: q.wkAbove200 ? "🟢 企穩 200線 → 50%" : "🔴 跌穿 200線 → 0%", targetHkd: qqqT },
+              { key: "SGOV", name: "保守基金 ／ SGOV 短債防守池", status: cashT > 0 ? `🛡️ 防守比例 ${Math.round(cashT / totHkd * 100)}%` : "全攻模式 → 0%", targetHkd: cashT },
+            ];
+          }
+
+          const displayTot = cur === "USD" ? Math.round(totHkd / FX) : Math.round(totHkd);
+          const d50_4y = data.backtest && data.backtest.dual5050;
+
+          root.innerHTML = `
+            <!-- Section 1: Weekly 200MA Switching Traffic Lights -->
+            <section class="card">
+              <div class="head">
+                <div>
+                  <h1 class="title">
+                    🚦 每週五 200 日線 · MPF / 指數基金轉換燈號
+                    <span class="chip chip-sky">上週五判定：${esc(i6.lastWeekEndDate)}</span>
+                  </h1>
+                  <p class="sub">專為 MPF（強積金）及被動指數基金（VOO / QQQ）設計：只於每週五收市檢查 200 日線，避開大熊市腰斬，亦免除每日盯盤。</p>
+                </div>
+              </div>
+
+              <div class="banner ${topBannerCls}" style="margin-top:12px">${topBannerTxt}</div>
+
+              <div class="grid-2">
+                ${renderLightTile(s, "續持「北美股票／美股指數基金 (VOO)」", "轉換至「保守基金／貨幣市場／SGOV」")}
+                ${renderLightTile(q, "續持「納指100／科技增長基金 (QQQ)」", "轉換至「保守基金／貨幣市場／SGOV」")}
+              </div>
+            </section>
+
+            <!-- Section 2: Dedicated MPF / Index Fund Calculator -->
+            <section class="card">
+              <div class="head">
+                <div>
+                  <h2 class="title">🧮 MPF / 指數基金獨立轉換計算機 <span class="chip chip-slate">🔒 獨立存於本機</span></h2>
+                  <p class="sub">與主頁 V4+A1 個股資產完全分開計算，方便單獨核對 MPF 賬戶或長線 ETF 戶口。</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <div class="seg">
+                    <button type="button" data-mode="voo100" class="mpf-mode-btn ${cfg.mode === "voo100" ? "active" : ""}">100% 美股(SPY)</button>
+                    <button type="button" data-mode="dual" class="mpf-mode-btn ${cfg.mode === "dual" ? "active" : ""}">50% VOO + 50% QQQ</button>
+                  </div>
+                  <div class="seg">
+                    <button type="button" data-cur="HKD" class="mpf-cur-btn ${cur === "HKD" ? "active" : ""}">HKD</button>
+                    <button type="button" data-cur="USD" class="mpf-cur-btn ${cur === "USD" ? "active" : ""}">USD</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi kpi-main">
+                  <label for="mpf-total" style="font-size:11px;font-weight:700;color:#075985">MPF ／ 指數基金總結餘（${cur}）</label>
+                  <input id="mpf-total" type="number" step="10000" min="1000" value="${displayTot}" class="input mono" style="margin-top:5px" />
+                </div>
+                <div class="kpi">
+                  <div style="font-size:11px;color:#64748b">目前應配股票基金</div>
+                  <div class="mono" style="font-weight:700;font-size:16px;color:#047857;margin-top:5px">${fmtMoney(targetRows.slice(0, -1).reduce((a, b) => a + b.targetHkd, 0), cur)}</div>
+                </div>
+                <div class="kpi">
+                  <div style="font-size:11px;color:#64748b">目前應泊保守／現金</div>
+                  <div class="mono" style="font-weight:700;font-size:16px;color:#0f172a;margin-top:5px">${fmtMoney(targetRows[targetRows.length - 1].targetHkd, cur)}</div>
+                </div>
+              </div>
+
+              <div style="margin-top:10px">
+                ${targetRows.map((r) => {
+                  const actHkd = Number(cfg.actuals[r.key] || 0);
+                  const dispAct = cur === "USD" ? Math.round(actHkd / FX) : Math.round(actHkd);
+                  const diff = actHkd - r.targetHkd;
+                  const ok = Math.abs(diff) <= Math.max(5000, r.targetHkd * 0.08);
+                  return `
+                    <div class="row">
+                      <div>
+                        <div style="font-weight:700;font-size:13.5px">${esc(r.name)}</div>
+                        <div style="font-size:11.5px;color:#64748b;margin-top:2px">${esc(r.status)}</div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                        <div style="text-align:right">
+                          <div style="font-size:10px;color:#94a3b8">目標金額</div>
+                          <div class="mono" style="font-weight:700;font-size:13px">${fmtMoney(r.targetHkd, cur)}</div>
+                        </div>
+                        <div style="width:120px">
+                          <div style="font-size:10px;color:#94a3b8">現有金額 (${cur})</div>
+                          <input type="number" min="0" step="1000" data-key="${esc(r.key)}" value="${dispAct}" class="mpf-act-inp input mono" style="font-size:12.5px;padding:4px 7px" />
+                        </div>
+                        <span class="chip ${ok ? "chip-green" : "chip-amber"}">${ok ? "✅ 吻合" : "⚠️ 需轉換"}</span>
+                      </div>
+                    </div>`;
+                }).join("")}
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+                <button type="button" id="mpf-sync-btn" class="btn btn-green">一鍵同步為目標配置</button>
+              </div>
+            </section>
+
+            <!-- Section 3: MPF Switching SOP -->
+            <section class="card">
+              <div class="head"><h2 class="title">📋 MPF / 指數基金操作紀律（每週 1 分鐘）</h2></div>
+              <ol class="sop-list">
+                <li><b>只睇星期五收市</b>（香港時間星期六朝早睇本頁即可）：週一至週四即使盤中或收市短暫跌穿 200 日線，<b>一律不操作</b>，避免 MPF 轉換 T+1/T+2 滯後兼打臉。</li>
+                <li><b>轉換動作</b>：若週五收市跌穿 200 日線（🔴 紅燈），下個工作天 MPF 截數時間前將美股／北美基金 100% 轉去「強積金保守基金／保證基金」；待日後週五重新收復 200 日線（🟢 綠燈）再轉返美股基金。</li>
+                <li><b>分工清晰</b>：MPF／被動長線資金靠呢套 200 日線避開 2000、2008、2022 級數大熊市；而個人美股主動戶口就專心行主頁嘅 <b>V4 + A1 (Cap 50%)</b>，兩者互不干擾。</li>
+              </ol>
+            </section>
+
+            <!-- Section 4: Preserved Historical Backtest Evidence -->
+            <section class="card">
+              <div class="head">
+                <div>
+                  <h2 class="title">📊 I6 (200 日線切換) 歷史回測依據（完整保留）</h2>
+                  <p class="sub">對比 100% I6（週五 200 日線切換＋美債短息 ^IRX）vs 100% VOO 死揸，驗證避開大熊市回撤嘅歷史效果。</p>
+                </div>
+              </div>
+              ${d50_4y ? buildChartAndTable(d50_4y, "近 4 年對照", null) : ""}
+              ${data.bt10y ? buildChartAndTable(data.bt10y, "10 年跨熊市壓力回測", { "2018": "跌市", "2020": "疫情股災", "2022": "加息熊市" }) : ""}
+              <p style="font-size:11px;color:#64748b;margin:12px 0 0">註：本頁僅供個人技術指標數據整理及歷史研究參考，不構成任何投資意見或邀約。</p>
+            </section>
+          `;
+
+          root.querySelectorAll(".mpf-mode-btn").forEach((b) =>
+            b.addEventListener("click", () => { cfg.mode = b.dataset.mode; saveCfg(cfg); render(data); })
+          );
+          root.querySelectorAll(".mpf-cur-btn").forEach((b) =>
+            b.addEventListener("click", () => { cfg.currency = b.dataset.cur; saveCfg(cfg); render(data); })
+          );
+          const totInp = root.querySelector("#mpf-total");
+          if (totInp) {
+            totInp.addEventListener("change", () => {
+              const v = Number(totInp.value);
+              if (v > 0) { cfg.totalHkd = cur === "USD" ? v * FX : v; saveCfg(cfg); render(data); }
+            });
+          }
+          root.querySelectorAll(".mpf-act-inp").forEach((inp) =>
+            inp.addEventListener("change", () => {
+              const v = Math.max(0, Number(inp.value) || 0);
+              cfg.actuals[inp.dataset.key] = cur === "USD" ? Math.round(v * FX) : Math.round(v);
+              saveCfg(cfg);
+              render(data);
+            })
+          );
+          const syncBtn = root.querySelector("#mpf-sync-btn");
+          if (syncBtn) {
+            syncBtn.addEventListener("click", () => {
+              for (const r of targetRows) cfg.actuals[r.key] = Math.round(r.targetHkd);
+              saveCfg(cfg);
+              render(data);
+            });
+          }
+        }
+
+        async function init() {
+          const get = async (u) => { const r = await fetch(u, { cache: "no-store" }); return r.ok ? r.json() : null; };
+          const [board, backtest, bt10y] = await Promise.all([
+            get("./data/board_us.json"),
+            get("./data/backtest_summary.json"),
+            get("./data/backtest_10y_dual5050.json"),
+          ]);
+          render({ board, backtest, bt10y });
+        }
+
+        init().catch((err) => {
+          document.getElementById("app-root").innerHTML = `<div class="card" style="color:#b91c1c">載入失敗：${esc(err)}</div>`;
+        });
+      })();
+    </script>
+  </body>
+</html>
