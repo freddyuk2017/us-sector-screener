@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 09:06:25",
+  "updatedAt": "2026-12-26 09:27:24",
   "latestMarketDate": "2026-12-24",
   "positions": [
     {
@@ -43,7 +43,7 @@
       "entryDate": "2026-10-16",
       "entryPrice": 492.74,
       "lastDate": "2026-12-24",
-      "lastClose": 508.6,
+      "lastClose": 508.25,
       "sl": 443.47,
       "slPct": 0.1,
       "beActivated": false,
@@ -54,8 +54,8 @@
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 3.22,
-      "distSlPct": 14.7,
+      "retPct": 3.15,
+      "distSlPct": 14.6,
       "eventToday": null
     },
     {
@@ -71,7 +71,7 @@
       "entryDate": "2026-12-21",
       "entryPrice": 130.43,
       "lastDate": "2026-12-24",
-      "lastClose": 133.01,
+      "lastClose": 133.23,
       "sl": 120.0,
       "slPct": 0.08,
       "beActivated": false,
@@ -82,8 +82,8 @@
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 1.98,
-      "distSlPct": 10.8,
+      "retPct": 2.15,
+      "distSlPct": 11.0,
       "eventToday": null
     },
     {
@@ -99,7 +99,7 @@
       "entryDate": "2026-12-21",
       "entryPrice": 499.5,
       "lastDate": "2026-12-24",
-      "lastClose": 501.7,
+      "lastClose": 500.95,
       "sl": 459.54,
       "slPct": 0.08,
       "beActivated": false,
@@ -110,8 +110,8 @@
       "status": "ACTIVE",
       "exitDate": null,
       "exitPrice": null,
-      "retPct": 0.44,
-      "distSlPct": 9.2,
+      "retPct": 0.29,
+      "distSlPct": 9.0,
       "eventToday": null
     },
     {
