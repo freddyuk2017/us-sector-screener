@@ -449,7 +449,11 @@
               ${esc(plan.lmd)} ｜ <b style="color:#047857">V4 ${plan.v4UsedPct.toFixed(0)}%</b> · <b style="color:${plan.spyOn ? "#047857" : "#64748b"}">VOO ${plan.vooPct}%</b> · <b style="color:${plan.qqqOn ? "#047857" : "#64748b"}">QQQ ${plan.qqqPct}%</b> · <b style="color:#334155">SGOV ${plan.sgovTotalPct.toFixed(0)}%</b>
             </p>
           </div>
-          <div style="display:flex;align-items:center;gap:6px">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="d50-seg">
+              <button type="button" data-cur="HKD" class="dual-cur-btn ${cur === "HKD" ? "active" : ""}">HKD</button>
+              <button type="button" data-cur="USD" class="dual-cur-btn ${cur === "USD" ? "active" : ""}">USD</button>
+            </div>
             <button type="button" id="dual5050-goto-holdings" class="d50-btn" style="padding:5px 10px">
               本金 <span class="d50-mono" style="margin-left:3px">${fmtMoney(plan.totalUsd, cur)}</span> ✎
             </button>
@@ -512,6 +516,18 @@
         </div>
       </section>
     `;
+
+    mount.querySelectorAll(".dual-cur-btn").forEach((cbtn) => {
+      cbtn.addEventListener("click", () => {
+        cfg.currency = cbtn.getAttribute("data-cur") === "USD" ? "USD" : "HKD";
+        saveCapitalCfg(cfg);
+        renderHomeCard(mount, data);
+        const holdMount = document.getElementById("dual5050-holdings-mount");
+        if (holdMount) renderHoldingsCalculator(holdMount, data);
+        const btMount = document.getElementById("dual5050-backtest-mount");
+        if (btMount) renderBacktestCard(btMount, data);
+      });
+    });
 
     const btn = mount.querySelector("#dual5050-goto-holdings");
     if (btn) {
@@ -722,6 +738,10 @@
         cfg.currency = btn.getAttribute("data-cur") === "USD" ? "USD" : "HKD";
         saveCapitalCfg(cfg);
         renderHoldingsCalculator(mount, data);
+        const homeMount = document.getElementById("dual5050-home-mount");
+        if (homeMount) renderHomeCard(homeMount, data);
+        const btMount = document.getElementById("dual5050-backtest-mount");
+        if (btMount) renderBacktestCard(btMount, data);
       });
     });
 
@@ -752,8 +772,9 @@
     }
   }
 
-  function buildCurveBlockHtml(pack, seriesMeta, labelPrefix, stressTags) {
-    const fmtHkd = (v) => `HK$${Math.round(Number(v) || 0).toLocaleString("en-US")}`;
+  function buildCurveBlockHtml(pack, seriesMeta, labelPrefix, stressTags, cur) {
+    const sym = cur === "USD" ? "US$" : "HK$";
+    const fmtSim = (v) => `${sym}${Math.round(Number(v) || 0).toLocaleString("en-US")}`;
     const fmtPct = (v) => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}%`;
 
     const pts = pack.curve;
@@ -814,7 +835,7 @@
             <div class="d50-kpi ${c.main ? "d50-kpi-main" : ""}">
               <div style="font-size:11.5px;font-weight:700;color:${c.color}">${c.title}</div>
               <div style="font-size:10.5px;color:#64748b">${c.sub}</div>
-              <div class="d50-mono" style="font-weight:700;font-size:16px;color:#0f172a;margin-top:6px">${fmtHkd(s.finalHkd)}</div>
+              <div class="d50-mono" style="font-weight:700;font-size:16px;color:#0f172a;margin-top:6px">${fmtSim(s.finalHkd)}</div>
               <div class="d50-mono" style="font-size:12px;font-weight:700;color:${s.totRet >= 0 ? "#047857" : "#dc2626"}">
                 ${fmtPct(s.totRet)} <span style="font-weight:500;color:#64748b">(年化 ${fmtPct(s.cagr)})</span>
               </div>
@@ -828,7 +849,7 @@
 
       <div style="margin-top:14px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fafcff">
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11.5px">
-          <span style="font-weight:700;color:#0f172a">${esc(labelPrefix)}（HK$）</span>
+          <span style="font-weight:700;color:#0f172a">${esc(labelPrefix)}（${cur === "USD" ? "US$" : "HK$"}）</span>
           <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#475569">
             ${seriesMeta.map((c, idx) => `<span><b style="color:${c.color}">${idx === 3 ? "╌" : "━"}</b> ${esc(c.legend)}</span>`).join("")}
           </div>
@@ -869,6 +890,8 @@
 
   function renderBacktestCard(mount, data) {
     ensureStyles();
+    const cfg = loadCapitalCfg(data.holdings);
+    const cur = cfg.currency;
     const d50 = data && data.backtest && data.backtest.dual5050;
     if (!d50 || !d50.dual5050 || !Array.isArray(d50.curve)) {
       mount.innerHTML = "";
@@ -891,13 +914,19 @@
               <span class="d50-chip d50-chip-sky">含 ^IRX 短息 · 5 bps</span>
             </h2>
             <p class="d50-sub d50-mono">
-              ${esc(d50.startDate)} → ${esc(d50.endDate)} ｜ 初始 HK$100萬 ｜ 每週最後交易日 200 日線防守
+              ${esc(d50.startDate)} → ${esc(d50.endDate)} ｜ 初始 ${cur === "USD" ? "US$100萬" : "HK$100萬"} ｜ 每週最後交易日 200 日線防守
             </p>
           </div>
-          <a href="./voo.html" class="d50-btn">VOO / MPF 頁 →</a>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="d50-seg">
+              <button type="button" data-cur="HKD" class="dual-cur-btn ${cur === "HKD" ? "active" : ""}">HKD</button>
+              <button type="button" data-cur="USD" class="dual-cur-btn ${cur === "USD" ? "active" : ""}">USD</button>
+            </div>
+            <a href="./voo.html" class="d50-btn">VOO / MPF 頁 →</a>
+          </div>
         </div>
 
-        ${buildCurveBlockHtml(d50, i6Meta, "近 4 年淨值曲線對比（2022–2026）", null)}
+        ${buildCurveBlockHtml(d50, i6Meta, "近 4 年淨值曲線對比（2022–2026）", null, cur)}
 
         <p style="font-size:11px;color:#64748b;margin:10px 0 0;line-height:1.5">
           註：括號為當年最大回撤；閒置現金計入歷史短期美債息（^IRX），跳空止蝕按真實開市價成交。量化研究模擬，非投資建議。
@@ -912,6 +941,18 @@
         </div>
       </section>
     `;
+
+    mount.querySelectorAll(".dual-cur-btn").forEach((cbtn) => {
+      cbtn.addEventListener("click", () => {
+        cfg.currency = cbtn.getAttribute("data-cur") === "USD" ? "USD" : "HKD";
+        saveCapitalCfg(cfg);
+        renderBacktestCard(mount, data);
+        const homeMount = document.getElementById("dual5050-home-mount");
+        if (homeMount) renderHomeCard(homeMount, data);
+        const holdMount = document.getElementById("dual5050-holdings-mount");
+        if (holdMount) renderHoldingsCalculator(holdMount, data);
+      });
+    });
 
     const toggleBtn = mount.querySelector("#dual5050-toggle-10y");
     const arrow = mount.querySelector("#dual5050-toggle-10y-arrow");
@@ -933,7 +974,8 @@
               cache10yI6,
               i6Meta,
               `10 年跨熊市壓力對照（${cache10yI6.startDate} → ${cache10yI6.endDate}）`,
-              { "2018": "跌市", "2020": "疫情股災", "2022": "加息熊市" }
+              { "2018": "跌市", "2020": "疫情股災", "2022": "加息熊市" },
+              cur
             )}</div>`;
             drawer.dataset.loaded = "1";
           }
