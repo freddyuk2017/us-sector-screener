@@ -64,7 +64,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <a href="./index.html" class="btn btn-dark">← 返回主力 V4+A1</a>
+          <a href="./index.html" class="btn btn-dark">← 返回主頁 50/25/25</a>
           <span style="font-weight:700;font-size:14.5px">🧭 VOO / QQQ · MPF 與指數基金轉換提醒</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
@@ -219,24 +219,18 @@
 
           let topBannerCls = "b-green";
           let topBannerTxt = "";
-          if (i6.isWeekEnd && (spyMidweekFlip || qqqMidweekFlip)) {
+          if (spyMidweekFlip || qqqMidweekFlip) {
             topBannerCls = "b-amber";
-            topBannerTxt = `🔔 <b>今日（${esc(i6.asOfDate)}）係週五判定日且 200 日線剛轉燈！</b> 請在下個交易日基金截數前，按以下燈號提交 MPF／指數基金轉換指示。`;
-          } else if (spyMidweekFlip || qqqMidweekFlip) {
-            topBannerCls = "b-amber";
-            topBannerTxt = `⚠️ <b>週中暫時穿線預警（未到週五先唔好郁！）</b>：目前週中收市與上週五（${esc(i6.lastWeekEndDate)}）判定方向不同，MPF 轉換嚴守<b>每週五收市確認</b>，避免週中來回打臉。`;
-          } else if (spyNear || qqqNear) {
-            topBannerCls = "b-amber";
-            topBannerTxt = `👀 <b>接近 200 日線警戒區（距離 ≤ 2.5%）</b>：目前仍維持上週五（${esc(i6.lastWeekEndDate)}）配置，本週五收市務必再檢視一次。`;
+            topBannerTxt = `⚠️ <b>週中暫時穿線預警（未到週末先唔好郁！）</b>：目前週中收市與上週線判定日（${esc(i6.lastWeekEndDate)}）方向不同，轉換嚴守<b>每週最後交易日收市確認</b>，避免週中來回打臉。`;
           } else if (s.wkAbove200 && q.wkAbove200) {
-            topBannerCls = "b-green";
-            topBannerTxt = `✅ <b>全線綠燈（安全區）</b>：SPY 與 QQQ 均企穩 200 日線之上（上週五判定日 ${esc(i6.lastWeekEndDate)}），MPF／指數基金安心續持美股基金，無需轉換。`;
+            topBannerCls = spyNear || qqqNear ? "b-amber" : "b-green";
+            topBannerTxt = `✅ <b>全線綠燈</b>：SPY 與 QQQ 均企穩 200 日線之上（週線判定日 ${esc(i6.lastWeekEndDate)}）${spyNear || qqqNear ? "；目前距 200 日線 ≤ 2.5%，本週末收市請留意" : "，續持美股基金，無需轉換"}。`;
           } else if (!s.wkAbove200 && !q.wkAbove200) {
             topBannerCls = "b-red";
-            topBannerTxt = `🛡️ <b>全線紅燈防守中</b>：SPY 與 QQQ 均低於週五 200 日線，MPF／指數基金維持泊於<b>保守基金／貨幣市場基金／SGOV</b> 避險。`;
+            topBannerTxt = `🛡️ <b>全線紅燈防守中</b>：SPY 與 QQQ 均低於週線 200 日線（判定日 ${esc(i6.lastWeekEndDate)}），維持泊於<b>保守基金／貨幣市場基金／SGOV</b> 避險。`;
           } else {
             topBannerCls = "b-amber";
-            topBannerTxt = `🌗 <b>分歧狀態（半攻半守）</b>：SPY ${s.wkAbove200 ? "🟢企穩" : "🔴跌穿"} ｜ QQQ ${q.wkAbove200 ? "🟢企穩" : "🔴跌穿"}（上週五判定日 ${esc(i6.lastWeekEndDate)}）。如 MPF 只買北美／標普基金，只跟 <b>SPY(VOO)</b> 燈號即可。`;
+            topBannerTxt = `🌗 <b>分歧狀態（半攻半守）</b>：SPY ${s.wkAbove200 ? "🟢企穩" : "🔴跌穿"} ｜ QQQ ${q.wkAbove200 ? "🟢企穩" : "🔴跌穿"}（週線判定日 ${esc(i6.lastWeekEndDate)}）。如只買標普／北美基金，跟 <b>SPY (VOO)</b> 燈號即可。`;
           }
 
           const renderLightTile = (info, mpfOnLbl, mpfOffLbl) => {
@@ -265,11 +259,11 @@
                     <div class="mono" style="font-weight:700;font-size:14px;color:${dailyOn ? "#047857" : "#dc2626"}">$${info.sma200.toFixed(2)} (${info.vsSma200Pct >= 0 ? "+" : ""}${info.vsSma200Pct.toFixed(1)}%)</div>
                   </div>
                   <div>
-                    <div style="font-size:10.5px;color:#64748b">上週五收市 (${esc(info.wkDate)})</div>
+                    <div style="font-size:10.5px;color:#64748b">週線判定收市 (${esc(info.wkDate)})</div>
                     <div class="mono" style="font-weight:600">$${info.wkClose.toFixed(2)}</div>
                   </div>
                   <div>
-                    <div style="font-size:10.5px;color:#64748b">週五 200 日線</div>
+                    <div style="font-size:10.5px;color:#64748b">週線 200 日線</div>
                     <div class="mono" style="font-weight:600">$${info.wkSma200.toFixed(2)} ${flip ? "⚠️週中偏離" : ""}</div>
                   </div>
                 </div>
@@ -307,10 +301,10 @@
               <div class="head">
                 <div>
                   <h1 class="title">
-                    🚦 每週五 200 日線 · MPF / 指數基金轉換燈號
-                    <span class="chip chip-sky">上週五判定：${esc(i6.lastWeekEndDate)}</span>
+                    🚦 每週最後交易日 200 日線 · MPF / 指數基金轉換燈號
+                    <span class="chip chip-sky">週線判定日：${esc(i6.lastWeekEndDate)}</span>
                   </h1>
-                  <p class="sub">專為 MPF（強積金）及被動指數基金（VOO / QQQ）設計：只於每週五收市檢查 200 日線，避開大熊市腰斬，亦免除每日盯盤。</p>
+                  <p class="sub">專為 MPF（強積金）及被動指數基金（VOO / QQQ）設計：每週最後交易日收市檢查 200 日線（遇週五美股假期自動按週四收市判定），避開大熊市腰斬，免除每日盯盤。</p>
                 </div>
               </div>
 
@@ -322,12 +316,12 @@
               </div>
             </section>
 
-            <!-- Section 2: Dedicated MPF / Index Fund Calculator -->
+            <!-- Section 2: Dedicated MPF / Index Fund Calculator (Only Total Balance editable) -->
             <section class="card">
               <div class="head">
                 <div>
-                  <h2 class="title">🧮 MPF / 指數基金獨立轉換計算機 <span class="chip chip-slate">🔒 獨立存於本機</span></h2>
-                  <p class="sub">與主頁 V4+A1 個股資產完全分開計算，方便單獨核對 MPF 賬戶或長線 ETF 戶口。</p>
+                  <h2 class="title">🧮 MPF / 指數基金轉換計算機 <span class="chip chip-sky">唯一變數：總結餘</span></h2>
+                  <p class="sub">填寫 MPF 或指數戶口總結餘，即時按最新週線燈號計出應配金額，免手動對數。</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                   <div class="seg">
@@ -357,34 +351,17 @@
               </div>
 
               <div style="margin-top:10px">
-                ${targetRows.map((r) => {
-                  const actHkd = Number(cfg.actuals[r.key] || 0);
-                  const dispAct = cur === "USD" ? Math.round(actHkd / FX) : Math.round(actHkd);
-                  const diff = actHkd - r.targetHkd;
-                  const ok = Math.abs(diff) <= Math.max(5000, r.targetHkd * 0.08);
-                  return `
+                ${targetRows.map((r) => `
                     <div class="row">
                       <div>
                         <div style="font-weight:700;font-size:13.5px">${esc(r.name)}</div>
                         <div style="font-size:11.5px;color:#64748b;margin-top:2px">${esc(r.status)}</div>
                       </div>
-                      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                        <div style="text-align:right">
-                          <div style="font-size:10px;color:#94a3b8">目標金額</div>
-                          <div class="mono" style="font-weight:700;font-size:13px">${fmtMoney(r.targetHkd, cur)}</div>
-                        </div>
-                        <div style="width:120px">
-                          <div style="font-size:10px;color:#94a3b8">現有金額 (${cur})</div>
-                          <input type="number" min="0" step="1000" data-key="${esc(r.key)}" value="${dispAct}" class="mpf-act-inp input mono" style="font-size:12.5px;padding:4px 7px" />
-                        </div>
-                        <span class="chip ${ok ? "chip-green" : "chip-amber"}">${ok ? "✅ 吻合" : "⚠️ 需轉換"}</span>
+                      <div style="text-align:right">
+                        <div style="font-size:10px;color:#94a3b8">應配金額</div>
+                        <div class="mono" style="font-weight:700;font-size:15px;color:#0f172a">${fmtMoney(r.targetHkd, cur)}</div>
                       </div>
-                    </div>`;
-                }).join("")}
-              </div>
-
-              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
-                <button type="button" id="mpf-sync-btn" class="btn btn-green">一鍵同步為目標配置</button>
+                    </div>`).join("")}
               </div>
             </section>
 
@@ -392,9 +369,9 @@
             <section class="card">
               <div class="head"><h2 class="title">📋 MPF / 指數基金操作紀律（每週 1 分鐘）</h2></div>
               <ol class="sop-list">
-                <li><b>只睇星期五收市</b>（香港時間星期六朝早睇本頁即可）：週一至週四即使盤中或收市短暫跌穿 200 日線，<b>一律不操作</b>，避免 MPF 轉換 T+1/T+2 滯後兼打臉。</li>
-                <li><b>轉換動作</b>：若週五收市跌穿 200 日線（🔴 紅燈），下個工作天 MPF 截數時間前將美股／北美基金 100% 轉去「強積金保守基金／保證基金」；待日後週五重新收復 200 日線（🟢 綠燈）再轉返美股基金。</li>
-                <li><b>分工清晰</b>：MPF／被動長線資金靠呢套 200 日線避開 2000、2008、2022 級數大熊市；而個人美股主動戶口就專心行主頁嘅 <b>V4 + A1 (Cap 50%)</b>，兩者互不干擾。</li>
+                <li><b>只睇每週最後交易日收市</b>（正常為星期五，如遇美股假期則自動以星期四收市作準）：週中短暫跌穿 200 日線<b>一律不操作</b>，避免轉換滯後兼打臉。</li>
+                <li><b>轉換動作</b>：若週線收市跌穿 200 日線（🔴 紅燈），下個工作天轉去「強積金保守基金／SGOV」；待日後週線重新收復 200 日線（🟢 綠燈）再轉返美股基金。</li>
+                <li><b>分工清晰</b>：主頁已整合個人美股 <b>50% V4 ＋ 25% VOO ＋ 25% QQQ</b> 倉位；本頁方便額外單獨計算 MPF 強積金或長線被動戶口配置。</li>
               </ol>
             </section>
 
