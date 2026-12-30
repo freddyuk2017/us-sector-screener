@@ -251,19 +251,19 @@
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(15,23,42,.08);font-size:12px">
                   <div>
-                    <div style="font-size:10.5px;color:#64748b">最新收市 (${esc(info.date)})</div>
-                    <div class="mono" style="font-weight:700;font-size:14px">$${info.close.toFixed(2)}</div>
+                    <div style="font-size:10.5px;color:#64748b">${esc(info.etf)} 最新收市 (${esc(info.etfDate || info.date)})</div>
+                    <div class="mono" style="font-weight:700;font-size:14px">$${(info.etfClose || info.close).toFixed(2)}</div>
                   </div>
                   <div>
-                    <div style="font-size:10.5px;color:#64748b">200 日線 (距離)</div>
-                    <div class="mono" style="font-weight:700;font-size:14px;color:${dailyOn ? "#047857" : "#dc2626"}">$${info.sma200.toFixed(2)} (${info.vsSma200Pct >= 0 ? "+" : ""}${info.vsSma200Pct.toFixed(1)}%)</div>
+                    <div style="font-size:10.5px;color:#64748b">${esc(info.etf)} 200 日線 (距離)</div>
+                    <div class="mono" style="font-weight:700;font-size:14px;color:${dailyOn ? "#047857" : "#dc2626"}">$${(info.etfSma200 || info.sma200).toFixed(2)} (${info.vsSma200Pct >= 0 ? "+" : ""}${info.vsSma200Pct.toFixed(2)}%)</div>
                   </div>
                   <div>
-                    <div style="font-size:10.5px;color:#64748b">週線判定收市 (${esc(info.wkDate)})</div>
+                    <div style="font-size:10.5px;color:#64748b">指標 ${esc(info.proxy)} 週線 (${esc(info.wkDate)})</div>
                     <div class="mono" style="font-weight:600">$${info.wkClose.toFixed(2)}</div>
                   </div>
                   <div>
-                    <div style="font-size:10.5px;color:#64748b">週線 200 日線</div>
+                    <div style="font-size:10.5px;color:#64748b">指標 ${esc(info.proxy)} 200 日線</div>
                     <div class="mono" style="font-weight:600">$${info.wkSma200.toFixed(2)} ${flip ? "⚠️週中偏離" : ""}</div>
                   </div>
                 </div>

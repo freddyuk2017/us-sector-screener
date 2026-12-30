@@ -1,13 +1,35 @@
 {
- "updatedAt": "2026-12-28 21:22:20",
+ "updatedAt": "2026-12-30 08:54:52",
  "defaultTotalHkd": 748000,
  "allocation": {
   "v4Pct": 50,
   "vooPct": 25,
   "qqqPct": 25
  },
- "note": "Freddy 準確活躍持倉（50% V4 + 25% VOO + 25% QQQ；網站唯一輸入變數為總本金）。LIN/ECL 狀態唯讀自 XLB-V4 輪；CSCO/PANW 屬 XLK 快線 EMA20（初始止蝕 -8%），每日自動按規則推進。",
+ "note": "Freddy 準確活躍持倉（50% V4 + 25% VOO + 25% QQQ；網站唯一輸入變數為總本金）。VOO 跟隨 I6 週線 200 日線防守；LIN/ECL 狀態唯讀自 XLB-V4 輪；CSCO/PANW 屬 XLK 快線 EMA20（初始止蝕 -8%）。",
  "positions": [
+  {
+   "ticker": "VOO",
+   "name": "Vanguard S&P 500 ETF",
+   "sector": "US Broad Index",
+   "sectorKey": "I6",
+   "source": "I6-200MA",
+   "buyDate": "2026-12-28",
+   "buyPrice": 677.22,
+   "shares": 35,
+   "position_usd": 23703,
+   "note": "I6 週線 200 日線（12-24 確認收上）→ 12-28 開市入場 $677.22（25% 配置）",
+   "state": {
+    "status": "ACTIVE",
+    "sl": 678.36,
+    "beActivated": false,
+    "beDate": null,
+    "highestCloseSinceEntry": 679.22,
+    "exitDate": null,
+    "exitPrice": null,
+    "lastTrackDate": "2026-12-29"
+   }
+  },
   {
    "ticker": "ECL",
    "name": "Ecolab",
@@ -56,10 +78,10 @@
     "sl": 119.9956,
     "beActivated": false,
     "beDate": null,
-    "highestCloseSinceEntry": null,
+    "highestCloseSinceEntry": 134.9499969482422,
     "exitDate": null,
     "exitPrice": null,
-    "lastTrackDate": "2026-12-24"
+    "lastTrackDate": "2026-12-29"
    }
   },
   {
@@ -80,10 +102,10 @@
     "sl": 459.54,
     "beActivated": false,
     "beDate": null,
-    "highestCloseSinceEntry": 500.95,
+    "highestCloseSinceEntry": 507.7099914550781,
     "exitDate": null,
     "exitPrice": null,
-    "lastTrackDate": "2026-12-24"
+    "lastTrackDate": "2026-12-29"
    }
   }
  ]

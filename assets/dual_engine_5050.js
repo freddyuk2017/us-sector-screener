@@ -285,6 +285,39 @@
     const idxUsedUsd = vooTargetUsd + qqqTargetUsd;
     const idxSgovUsd = Math.max(0, idxPoolUsd - idxUsedUsd);
 
+    const buildIdxMeta = (info, tk, on, targetUsd) => {
+      if (!info) return null;
+      const my = myMap.get(tk);
+      const entryDate = (my && my.buyDate) || info.entryDate || null;
+      const entryPrice =
+        my && Number(my.buyPrice) > 0
+          ? Number(my.buyPrice)
+          : info.entryPrice != null
+          ? Number(info.entryPrice)
+          : null;
+      const etfClose = info.etfClose != null ? Number(info.etfClose) : null;
+      const etfSma200 = info.etfSma200 != null ? Number(info.etfSma200) : null;
+      const retPct =
+        on && etfClose != null && entryPrice != null && entryPrice > 0
+          ? ((etfClose / entryPrice) - 1.0) * 100.0
+          : null;
+      const estShares = on && etfClose && etfClose > 0 ? Math.floor(targetUsd / etfClose) : null;
+      return {
+        ...info,
+        on,
+        targetUsd,
+        entryDate,
+        entryPrice,
+        etfClose,
+        etfSma200,
+        retPct,
+        estShares,
+      };
+    };
+
+    const vooMeta = buildIdxMeta(i6 && i6.spy, "VOO", spyOn, vooTargetUsd);
+    const qqqMeta = buildIdxMeta(i6 && i6.qqq, "QQQ", qqqOn, qqqTargetUsd);
+
     const sgovTotalUsd = v4IdleUsd + idxSgovUsd;
 
     return {
@@ -301,6 +334,8 @@
       cReserveUsd,
       v4FreeForNewUsd,
       i6,
+      vooMeta,
+      qqqMeta,
       spyOn,
       qqqOn,
       vooTargetUsd,
@@ -417,22 +452,37 @@
       `;
     };
 
-    const renderIdxTile = (info, targetUsd, pctLbl) => {
-      if (!info) return "";
-      const on = Boolean(info.wkAbove200);
+    const renderIdxTile = (meta, pctLbl) => {
+      if (!meta) return "";
+      const on = Boolean(meta.on);
+      const retPos = (meta.retPct ?? 0) >= 0;
+      const midFlip = meta.above200 !== meta.wkAbove200;
       return `
         <div class="d50-tile ${on ? "d50-tile-on" : "d50-tile-off"}" style="padding:9px 11px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-            <div style="display:flex;align-items:center;gap:5px">
-              <span class="d50-mono" style="font-weight:700;font-size:14.5px;color:#0f172a">${esc(info.etf)}</span>
-              <span style="font-size:10.5px;color:#64748b">${esc(info.proxy)}</span>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              <span class="d50-mono" style="font-weight:700;font-size:14.5px;color:#0f172a">${esc(meta.etf)}</span>
+              <span class="d50-chip ${on ? "d50-chip-green" : "d50-chip-red"}" style="padding:1px 7px;font-size:10.5px">${on ? `🟢 持有 ${pctLbl}` : "🔴 泊 SGOV"}</span>
             </div>
-            <span class="d50-chip ${on ? "d50-chip-green" : "d50-chip-red"}" style="padding:1px 7px;font-size:10.5px">${on ? `🟢 ${pctLbl}` : "🔴 泊 SGOV"}</span>
+            ${
+              on && meta.retPct != null
+                ? `<span class="d50-mono" style="font-weight:700;font-size:12.5px;color:${retPos ? "#047857" : "#dc2626"}">${meta.retPct >= 0 ? "+" : ""}${meta.retPct.toFixed(2)}%</span>`
+                : `<span class="d50-mono" style="font-size:11px;color:#64748b">${esc(meta.proxy)} ${meta.vsSma200Pct >= 0 ? "+" : ""}${meta.vsSma200Pct.toFixed(2)}%</span>`
+            }
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11.5px;color:#334155;gap:6px;flex-wrap:wrap">
-            <b class="d50-mono" style="color:#0f172a">${on ? fmtMoney(targetUsd, cur) : fmtMoney(0, cur)}</b>
-            <span class="d50-mono">週線 ${esc(info.wkDate.slice(5))} · ${info.vsSma200Pct >= 0 ? "+" : ""}${info.vsSma200Pct.toFixed(2)}%</span>
+            <span><b class="d50-mono" style="color:#0f172a">${on ? fmtMoney(meta.targetUsd, cur) : fmtMoney(0, cur)}</b>${on && meta.estShares ? ` <span style="color:#64748b">(約 ${meta.estShares} 股)</span>` : ""}</span>
+            ${
+              on && meta.entryPrice && meta.etfClose
+                ? `<span class="d50-mono">買 $${meta.entryPrice.toFixed(2)} · 現 $${meta.etfClose.toFixed(2)}</span>`
+                : `<span class="d50-mono">週線 ${esc(meta.wkDate.slice(5))} · ${meta.vsSma200Pct >= 0 ? "+" : ""}${meta.vsSma200Pct.toFixed(2)}%</span>`
+            }
           </div>
+          ${
+            on
+              ? `<div class="d50-mono" style="margin-top:4px;font-size:10.5px;color:${midFlip ? "#b45309" : "#475569"}">${meta.entryDate && meta.entryDate !== "NEXT_OPEN" ? `${esc(meta.entryDate.slice(5))}入場 · ` : ""}${esc(meta.proxy)} 週線 ${esc(meta.wkDate.slice(5))} (${meta.vsSma200Pct >= 0 ? "+" : ""}${meta.vsSma200Pct.toFixed(2)}%)${midFlip ? " · ⚠️週中穿線等週末" : ""}</div>`
+              : ""
+          }
         </div>
       `;
     };
@@ -492,8 +542,8 @@
               <span class="d50-mono" style="font-size:11px;color:#64748b">判定日 ${esc(plan.i6.lastWeekEndDate)}</span>
             </div>
             <div class="d50-grid-2">
-              ${renderIdxTile(plan.i6.spy, plan.vooTargetUsd, "25%")}
-              ${renderIdxTile(plan.i6.qqq, plan.qqqTargetUsd, "25%")}
+              ${renderIdxTile(plan.vooMeta, "25%")}
+              ${renderIdxTile(plan.qqqMeta, "25%")}
             </div>
           </div>`
             : ""
@@ -583,31 +633,29 @@
       });
     }
 
-    // 3. Index Pool (VOO 25% + QQQ 25%)
-    if (plan.i6 && plan.i6.spy) {
-      const s = plan.i6.spy;
+    // 3. Index Pool (VOO 25% + QQQ 25%) — with real ETF buy price, live close, return % & estimated shares
+    for (const meta of [plan.vooMeta, plan.qqqMeta]) {
+      if (!meta) continue;
+      const on = Boolean(meta.on);
+      const midFlip = meta.above200 !== meta.wkAbove200;
+      const entryTxt =
+        on && meta.entryPrice
+          ? `${meta.entryDate && meta.entryDate !== "NEXT_OPEN" ? meta.entryDate.slice(5) + "入場" : "待開市"} @$${meta.entryPrice.toFixed(2)}`
+          : `指標 ${meta.proxy} · 週線判定日 ${meta.wkDate}`;
+      const detailTxt =
+        on && meta.etfClose
+          ? `現價 $${meta.etfClose.toFixed(2)}${meta.etfSma200 ? ` ｜ 200日線參考 $${meta.etfSma200.toFixed(2)}` : ""} ｜ 指標 ${meta.proxy} ${meta.vsSma200Pct >= 0 ? "+" : ""}${meta.vsSma200Pct.toFixed(2)}%${midFlip ? " (⚠️週中偏離，等週末確認)" : ""}`
+          : `指標 ${meta.proxy} 收 $${meta.close.toFixed(2)} vs 200日線 $${meta.sma200.toFixed(2)} (${meta.vsSma200Pct >= 0 ? "+" : ""}${meta.vsSma200Pct.toFixed(2)}%)`;
       rows.push({
         grpCls: "d50-grp-idx",
         grpLbl: "指數 25%",
-        ticker: "VOO",
-        subTitle: `指標 SPY · 週線判定日 ${s.wkDate}`,
-        detail: `收 $${s.close.toFixed(2)} vs 200日線 $${s.sma200.toFixed(2)} (${s.vsSma200Pct >= 0 ? "+" : ""}${s.vsSma200Pct.toFixed(2)}%)`,
-        statusChip: plan.spyOn ? { cls: "d50-chip-green", txt: "🟢 持有 25%" } : { cls: "d50-chip-red", txt: "🔴 轉 SGOV" },
-        targetUsd: plan.vooTargetUsd,
-        pctLabel: plan.spyOn ? "總倉 25.0%" : "0%（已計入 SGOV）",
-      });
-    }
-    if (plan.i6 && plan.i6.qqq) {
-      const q = plan.i6.qqq;
-      rows.push({
-        grpCls: "d50-grp-idx",
-        grpLbl: "指數 25%",
-        ticker: "QQQ",
-        subTitle: `指標 QQQ · 週線判定日 ${q.wkDate}`,
-        detail: `收 $${q.close.toFixed(2)} vs 200日線 $${q.sma200.toFixed(2)} (${q.vsSma200Pct >= 0 ? "+" : ""}${q.vsSma200Pct.toFixed(2)}%)`,
-        statusChip: plan.qqqOn ? { cls: "d50-chip-green", txt: "🟢 持有 25%" } : { cls: "d50-chip-red", txt: "🔴 轉 SGOV" },
-        targetUsd: plan.qqqTargetUsd,
-        pctLabel: plan.qqqOn ? "總倉 25.0%" : "0%（已計入 SGOV）",
+        ticker: meta.etf,
+        subTitle: entryTxt,
+        detail: detailTxt,
+        statusChip: on ? { cls: "d50-chip-green", txt: "🟢 持有 25%" } : { cls: "d50-chip-red", txt: "🔴 轉 SGOV" },
+        retPct: on ? meta.retPct : null,
+        targetUsd: meta.targetUsd,
+        pctLabel: on ? `總倉 25.0%${meta.estShares ? ` · 約 ${meta.estShares} 股` : ""}` : "0%（已計入 SGOV）",
       });
     }
 
