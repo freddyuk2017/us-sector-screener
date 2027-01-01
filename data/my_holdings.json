@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31 09:52:34",
+ "updatedAt": "2027-01-01 10:01:38",
  "defaultTotalHkd": 748000,
  "allocation": {
   "v4Pct": 50,
@@ -21,13 +21,13 @@
    "note": "I6 週線 200 日線（12-24 確認收上）→ 12-28 開市入場 $677.22（25% 配置）",
    "state": {
     "status": "ACTIVE",
-    "sl": 678.63,
+    "sl": 678.88,
     "beActivated": false,
     "beDate": null,
     "highestCloseSinceEntry": 679.22,
     "exitDate": null,
     "exitPrice": null,
-    "lastTrackDate": "2026-12-30"
+    "lastTrackDate": "2026-12-31"
    }
   },
   {
@@ -81,7 +81,7 @@
     "highestCloseSinceEntry": 137.3800048828125,
     "exitDate": null,
     "exitPrice": null,
-    "lastTrackDate": "2026-12-30"
+    "lastTrackDate": "2026-12-31"
    }
   },
   {
@@ -105,7 +105,7 @@
     "highestCloseSinceEntry": 522.9199829101562,
     "exitDate": null,
     "exitPrice": null,
-    "lastTrackDate": "2026-12-30"
+    "lastTrackDate": "2026-12-31"
    }
   }
  ]
